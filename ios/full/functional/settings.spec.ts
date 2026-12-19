@@ -21,7 +21,7 @@ register('SETTINGS-002', 0, 'signed-in', async ui => {
   await ui.tap('cancel-button'); await ui.visible('account-security-items-list');
 });
 register('SETTINGS-004', 0, 'signed-in', async ui => {
-  await ui.settings('contact-us'); await ui.visible('online-service-button'); await ui.visible('feedback-button'); await ui.tap('faq-button');
+  await ui.settings('contact-us'); await ui.visible('online-service-button'); await ui.absent('feedback-button'); await ui.tap('faq-button');
   await ui.visible('faq-screen'); await ui.visible('faq-item-share_laiwan'); await ui.tap('faq-item-share_laiwan');
   await ui.visible('faq-detail-scroll-view'); await ui.visible('faq-detail-image'); await ui.back(); await ui.visible('faq-item-share_laiwan');
   await ui.back(); await ui.visible('online-service-button'); await ui.back();

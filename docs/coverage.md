@@ -848,7 +848,6 @@ Navigation and visual state overlap; full functional assertion parity is NOT est
 - `signed_in_faq` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_faq_detail` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_contact_us` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
-- `signed_in_feedback` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_share_app` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_official_site` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_download_help` [help]：单张。Unavailable in Android default distribution channel; verify iOS package channel.
@@ -953,7 +952,7 @@ Navigation and visual state overlap; full functional assertion parity is NOT est
 | 个人资料 | SETTINGS-001 | 资料预填、昵称/签名取消编辑、等级说明 |
 | 账号安全 | SETTINGS-002 | 绑定手机/邮箱、改密、注销首屏及安全返回 |
 | 资产/商城 | SETTINGS-003 | 商品和价格、真实注册奖励流水、购买记录、礼品卡标签与兑换入口 |
-| 帮助/下载 | SETTINGS-004 | 客服入口、FAQ 详情、四种平台下载说明 |
+| 帮助/下载 | SETTINGS-004 | 在线客服入口、旧反馈入口不可见、FAQ 详情、四种平台下载说明 |
 | 偏好/关于 | SETTINGS-005 | 当前语言、版本、官网、分享、Telegram |
 | 游戏记录 | SETTINGS-006 | 独立账号的真实战绩空态及返回 |
 | 私人牌局 | PRIVATE-001 | 真实创建、进入牌桌、退出、解散、扣钻与退款 |
@@ -1547,7 +1546,9 @@ TypeScript 类型检查和 lint 均通过。
 
 动画清单共有 25 组。当前 PR 自动门禁比较未隔离组的静态截图，并为其中 20 组保留可观看的原始 MP4；其余 5 组在 [隔离目录](../ios/full/quarantined/README.md)逐项列出，暂不运行，也不能视为通过。下文关于中间帧、相位、轨迹及循环变化的描述是后续验证目标，现阶段不在 CI 中断言；实施方案见 [React Native #7056](https://github.com/kevinanew/laiwan_react_native/issues/7056)。
 
-共享清单现提供 90 个流程/259 个状态，两个独立启动测试补齐 `launch_staging_notice` 与 `launch_branding`，得到 Web mobile 的 **92 个流程、261 个状态/语言**。`ios/full/web-visual-map.ts` 将每个源状态关联到实际注册的测试；契约对三语言分别核对精确状态集合及 Playwright 收集结果。英文 `signed_in_texas_hall/level_up` 由原生升级提示的出现、倒计时、消失关键帧替代同名静态图，因此英文是 **260 个静态状态 + 1 个动画状态**，不能称为 261 张静态图。其他语言保留该静态状态。
+依据 [React Native #7388](https://github.com/kevinanew/laiwan_react_native/issues/7388) 和 [Web 回归 PR #177](https://github.com/kevinanew/clrn/pull/177)，在原固定来源清单上移除三语第三方反馈场景，SETTINGS-004 保留在线客服和 FAQ 入口并断言旧反馈入口不可见；新 Staging iOS 包发布后采集并审查三语联系客服页面。
+
+共享清单现提供 89 个流程/258 个状态，两个独立启动测试补齐 `launch_staging_notice` 与 `launch_branding`，得到 Web mobile 的 **91 个流程、260 个状态/语言**。`ios/full/web-visual-map.ts` 将每个源状态关联到实际注册的测试；契约对三语言分别核对精确状态集合及 Playwright 收集结果。英文 `signed_in_texas_hall/level_up` 由原生升级提示的出现、倒计时、消失关键帧替代同名静态图，因此英文是 **259 个静态状态 + 1 个动画状态**，不能称为 260 张静态图。其他语言保留该静态状态。
 
 `docs/web-coverage-source.json` 中 21 个 Web 动画标题均列出原生测试、语言和平台差异，收集契约拒绝缺失入口或预期跳过。所有原生动画仅采集英文；游客搜索复用 `animation-transitions.spec.ts` 的英文入退场基准，并检查英文文案及关闭后重开，不再单独录制中文动画。`web-animation-parity.spec.ts` 保留大厅匹配面板入场、品牌固定位置像素的渐进淡入，以及实际 iOS 系统分享面板进退场。已有匹配旋转循环仍独立比较。分享测试检查 Copy 和系统分享目标选项并取消，不触发对外发送；Web 复制链接确认框是浏览器专属，不在 iOS 伪造该对话框。
 

@@ -11,10 +11,10 @@
     "animationsMatrixTests": 41,
     "interactionsDistinctTests": 8,
     "interactionsMatrixTests": 16,
-    "visualMobileFlowsPerLocale": 92,
-    "visualMobileStatesPerLocale": 261,
-    "visualAllLocaleViewportFlows": 408,
-    "visualAllLocaleViewportStates": 1422,
+    "visualMobileFlowsPerLocale": 91,
+    "visualMobileStatesPerLocale": 260,
+    "visualAllLocaleViewportFlows": 405,
+    "visualAllLocaleViewportStates": 1419,
     "functionalCreationDistinctTests": 7,
     "functionalExistingDistinctTests": 53
   },
@@ -3594,22 +3594,6 @@
         "contact-us"
       ],
       "visualReadySelector": "[data-testid=\"online-service-button\"]",
-      "browserOnly": false,
-      "androidOverlap": "Shared mobile visual flow; game/record suites adapted separately.",
-      "snapshotStates": [
-        "default"
-      ]
-    },
-    {
-      "pageLabel": "signed_in_feedback",
-      "group": "help",
-      "signIn": true,
-      "tabTestId": "settings-tab",
-      "navClickTestIds": [
-        "contact-us",
-        "feedback-button"
-      ],
-      "visualReadySelector": "[data-testid=\"feedback-user-report-screen\"]",
       "browserOnly": false,
       "androidOverlap": "Shared mobile visual flow; game/record suites adapted separately.",
       "snapshotStates": [
