@@ -10,13 +10,17 @@ const accounts = group === 'guest' ? [] : availableCiAccounts(process.env.CLRN_I
 const matrix = iosAccountMatrix(process.env.GITHUB_RUN_ID, group, process.env.CI_IOS_LOCALE || 'all', accounts);
 const requestedFunctionalCase = process.env.CI_FUNCTIONAL_CASE || 'all';
 if (requestedFunctionalCase !== 'all') {
+  const selections = {
+    'club-search-results': { filter: 'CLUB-007/1 俱乐部搜索命中固定结果并显示原生卡片$', label: '俱乐部搜索命中结果' },
+    'settings-help': { filter: 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$', label: '联系客服与下载帮助' },
+  };
   if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || group !== 'functional'
-    || requestedFunctionalCase !== 'club-search-results' || matrix.include.length !== 5) {
-    throw new Error('定向功能用例仅允许手动运行英文俱乐部搜索功能组，不能缩减 PR 门禁。');
+    || !Object.hasOwn(selections, requestedFunctionalCase) || matrix.include.length !== 5) {
+    throw new Error('定向功能用例仅允许手动运行英文功能组，不能缩减 PR 门禁。');
   }
-  matrix.include = [{ ...matrix.include[0], shard: 'club-search-results',
-    filter: 'CLUB-007/1 俱乐部搜索命中固定结果并显示原生卡片$', playwrightShard: '',
-    label: 'functional / en / 俱乐部搜索命中结果' }];
+  const selection = selections[requestedFunctionalCase];
+  matrix.include = [{ ...matrix.include[0], shard: requestedFunctionalCase,
+    filter: selection.filter, playwrightShard: '', label: `functional / en / ${selection.label}` }];
 }
 if (process.env.CI_ANIMATION_CASE) {
   if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || !['pr', 'animations', 'quarantined'].includes(group)) {

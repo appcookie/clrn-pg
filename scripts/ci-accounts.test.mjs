@@ -52,7 +52,7 @@ test('functional五片账号槽位独立稳定，少量账号只复用已配置�
   assert.match(readFileSync(new URL('./ios-ci-native.mjs', import.meta.url), 'utf8'), /'--fully-parallel', '--workers', '1'/);
 });
 
-test('手动俱乐部搜索采图只调度一个用例，PR 事件不能缩减功能组', async () => {
+test('手动定向功能验证只调度一个用例，PR 事件不能缩减功能组', async () => {
   const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
@@ -76,6 +76,12 @@ test('手动俱乐部搜索采图只调度一个用例，PR 事件不能缩减�
     assert.equal(matrix.include[0].playwrightShard, '');
     assert.match(matrix.include[0].filter, /CLUB-007\/1/);
     assert.notEqual(run({ GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+    assert.equal(run({ CI_FUNCTIONAL_CASE: 'settings-help' }).status, 0);
+    const chosen = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
+    assert.equal(chosen.include.length, 1);
+    assert.equal(chosen.include[0].filter, 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$');
+    assert.equal(chosen.include[0].playwrightShard, '');
+    assert.notEqual(run({ CI_FUNCTIONAL_CASE: 'settings-help', GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

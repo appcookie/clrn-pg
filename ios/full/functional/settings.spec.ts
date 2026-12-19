@@ -1,6 +1,8 @@
 /** 个人资料/账号安全/帮助；取消编辑必须保留数据，不发送验证码或支付。 */
 import { expect } from '@playwright/test';
 import { register } from './shared/register';
+import { test } from '../fixtures';
+import { recordXCTestVideo } from '../xctest-video';
 register('SETTINGS-001', 0, 'signed-in', async ui => {
   const session=ui.requiredSession(); await ui.tap('settings-tab'); await ui.contains('username-text',session.username);
   for (const id of ['coin-balance-text','diamond-balance-text']) await ui.hasText(id,/^[\d,.]+$/);
@@ -21,10 +23,20 @@ register('SETTINGS-002', 0, 'signed-in', async ui => {
   await ui.tap('cancel-button'); await ui.visible('account-security-items-list');
 });
 register('SETTINGS-004', 0, 'signed-in', async ui => {
-  await ui.settings('contact-us'); await ui.visible('online-service-button'); await ui.absent('feedback-button'); await ui.tap('faq-button');
-  await ui.visible('faq-screen'); await ui.visible('faq-item-share_laiwan'); await ui.tap('faq-item-share_laiwan');
-  await ui.visible('faq-detail-scroll-view'); await ui.visible('faq-detail-image'); await ui.back(); await ui.visible('faq-item-share_laiwan');
-  await ui.back(); await ui.visible('online-service-button'); await ui.back();
+  await ui.tap('settings-tab');
+  const info = test.info();
+  await recordXCTestVideo(ui.device, 'contact-us-without-userreport', async () => {
+    await ui.tap('contact-us');
+    await ui.visible('online-service-button');
+    await ui.visible('faq-button');
+    await ui.absent('feedback-button');
+    await info.attach('contact-us-without-userreport', { body: await ui.device.nativeScreenshot(), contentType: 'image/png' });
+    await ui.tap('faq-button');
+    await ui.visible('faq-screen'); await ui.visible('faq-item-share_laiwan'); await ui.tap('faq-item-share_laiwan');
+    await ui.visible('faq-detail-scroll-view'); await ui.visible('faq-detail-image'); await ui.back(); await ui.visible('faq-item-share_laiwan');
+    await ui.back(); await ui.visible('online-service-button'); await ui.absent('feedback-button');
+  }, info, info.outputPath('contact-us-without-userreport.mp4'), 1000, 30);
+  await ui.back();
   // default 渠道可能无下载帮助；明确失败与覆盖缺口，绝不吞错或 skip。
   await ui.tap('download-help'); await ui.visible('download-help-list'); await ui.tap('apple-button');
   await ui.hasText('apple_id_site_button','https://appleid.apple.com/'); await ui.visible('h5_link1_button'); await ui.back();
