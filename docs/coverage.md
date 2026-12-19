@@ -22,7 +22,7 @@ IOS_GROUP=network IOS_LOCALE=en npx playwright test --config ios/full/playwright
 - AUTH-002、PRIVATE-003、CLUB-004/005：独立真实 Simulator/UI 会话，不用 mock token；各设备必须安装本轮临时代理 CA。
 - AUTH-006：读取 WKWebView 实际可访问正文，替代 iframe；容器存在不算文档已加载。
 - AUTH-009/010：真实终止/重启检查持久化，替代浏览器刷新。SETTINGS-008 从英文预览简中，再取消恢复英文。
-- SETTINGS-004：下载帮助是否可达按本次 iOS Release 验证，不能复用 Android default 渠道的不可达结论；缺入口明确失败，不减少清单后声称已覆盖。
+- SETTINGS-004：iOS 分享区从原生历史实现开始仅有分享与官网，可见下载帮助是 Web 与 Android 自托管版本的产品能力。根据 [2026-05-05 原生菜单实现](https://github.com/kevinanew/laiwan_react_native/blob/b9c3b8aad87f0570e057da10f98e95b38acc1c61/src/settings_react/model/SettingItems.js#L360) 和 [当前实现](https://github.com/kevinanew/laiwan_react_native/blob/69db28cd35714fd7c1d14b1fa48b9ef8ac14e441/src/settings_react/model/SettingItems.js#L313)，原生用例明确验证分享及官网正常进入、下载帮助入口不存在；源 Web 用例仍完整覆盖四种下载说明。
 - SETTINGS-010：不继承 Web 已知错误的 expected-failure，iOS 默认分类错页按正常失败处理。
 - 钱包：只比较当前可见币种的首条真实流水、金额、余额、日期，合法空态不能有旧条目；固定 Simulator 时区为 UTC，日期格式使用实际接口时间。
 - 分页：固定响应只匹配当前真实会话与已观测到的接口路径；验证两个请求的游标、追加条目、滚回首条和末页停止。原生虚拟列表可卸载离屏单元，不要求浏览器式保留离屏 DOM。
@@ -850,11 +850,11 @@ Navigation and visual state overlap; full functional assertion parity is NOT est
 - `signed_in_contact_us` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_share_app` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `signed_in_official_site` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
-- `signed_in_download_help` [help]：单张。Unavailable in Android default distribution channel; verify iOS package channel.
-- `signed_in_download_help_apple` [help]：单张。Unavailable in Android default distribution channel; verify iOS package channel.
-- `signed_in_download_help_android` [help]：单张。Unavailable in Android default distribution channel; verify iOS package channel.
-- `signed_in_download_help_h5` [help]：单张。Unavailable in Android default distribution channel; verify iOS package channel.
-- `signed_in_download_help_official` [help]：单张。Unavailable in Android default distribution channel; verify iOS package channel.
+- `signed_in_download_help` [help]：单张。Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.
+- `signed_in_download_help_apple` [help]：单张。Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.
+- `signed_in_download_help_android` [help]：单张。Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.
+- `signed_in_download_help_h5` [help]：单张。Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.
+- `signed_in_download_help_official` [help]：单张。Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.
 - `signed_in_about` [help]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `launch_staging_notice` [launch]：单张。Shared mobile visual flow; game/record suites adapted separately.
 - `launch_branding` [launch]：单张。Shared mobile visual flow; game/record suites adapted separately.
@@ -952,7 +952,7 @@ Navigation and visual state overlap; full functional assertion parity is NOT est
 | 个人资料 | SETTINGS-001 | 资料预填、昵称/签名取消编辑、等级说明 |
 | 账号安全 | SETTINGS-002 | 绑定手机/邮箱、改密、注销首屏及安全返回 |
 | 资产/商城 | SETTINGS-003 | 商品和价格、真实注册奖励流水、购买记录、礼品卡标签与兑换入口 |
-| 帮助/下载 | SETTINGS-004 | 在线客服入口、旧反馈入口不可见、FAQ 详情、四种平台下载说明 |
+| 帮助/下载 | SETTINGS-004 | 在线客服实际进入、旧反馈入口不可见、FAQ 详情、原生分享和官网、iOS 下载帮助入口不存在 |
 | 偏好/关于 | SETTINGS-005 | 当前语言、版本、官网、分享、Telegram |
 | 游戏记录 | SETTINGS-006 | 独立账号的真实战绩空态及返回 |
 | 私人牌局 | PRIVATE-001 | 真实创建、进入牌桌、退出、解散、扣钻与退款 |
@@ -1548,7 +1548,7 @@ TypeScript 类型检查和 lint 均通过。
 
 依据 [React Native #7388](https://github.com/kevinanew/laiwan_react_native/issues/7388) 和 [Web 回归 PR #177](https://github.com/kevinanew/clrn/pull/177)，在原固定来源清单上移除三语第三方反馈场景，SETTINGS-004 保留在线客服和 FAQ 入口并断言旧反馈入口不可见；新 Staging iOS 包发布后采集并审查三语联系客服页面。手动 `group=functional, functional_case=settings-help` 仅调度原 SETTINGS-004 用例，保留完整功能断言，并在联系客服与 FAQ 导航过程中保存真实 XCTest MP4 以及原生 PNG。手动 `group=wallet-help, visual_case=contact-us, locale=all, mode=reference` 采集三种语言的独立客服联系页面。候选 build 302 的英文页面已通过真实采集并逐图审查；简中、繁中首轮在登录收键盘时误点找回密码，修复原生键盘备用点击的按钮识别后，三语真实 [reference 3/3](https://github.com/appcookie/clrn-pg/actions/runs/50542310935) 通过，英文原始 SHA 无变化，两种中文原图已逐图审查、记录独立来源并提交。功能用例退出登录页后先显式切到大厅，保持原登录态、真实会话及账户接口 HTTP 200 三重核验。PR/master 门禁范围不变。
 
-共享清单现提供 89 个流程/258 个状态，两个独立启动测试补齐 `launch_staging_notice` 与 `launch_branding`，得到 Web mobile 的 **91 个流程、260 个状态/语言**。`ios/full/web-visual-map.ts` 将每个源状态关联到实际注册的测试；契约对三语言分别核对精确状态集合及 Playwright 收集结果。英文 `signed_in_texas_hall/level_up` 由原生升级提示的出现、倒计时、消失关键帧替代同名静态图，因此英文是 **259 个静态状态 + 1 个动画状态**，不能称为 260 张静态图。其他语言保留该静态状态。
+共享清单现提供 89 个流程/258 个状态，两个独立启动测试补齐 `launch_staging_notice` 与 `launch_branding`，得到 Web mobile 的 **91 个流程、260 个状态/语言**。其中五个下载帮助页面仅 Web/Android 自托管适用，源清单保留，iOS 明确记录平台差异且 SETTINGS-004 验证无下载帮助入口；其余 **86 个流程、255 个状态/语言** 对应实际原生注册。契约对三语言分别核对精确状态集合、五个明确排除页面及 Playwright 收集结果。英文 `signed_in_texas_hall/level_up` 由原生升级提示的出现、倒计时、消失关键帧替代同名静态图，因此英文是 **254 个静态状态 + 1 个动画状态**。其他语言保留该静态状态。
 
 `docs/web-coverage-source.json` 中 21 个 Web 动画标题均列出原生测试、语言和平台差异，收集契约拒绝缺失入口或预期跳过。所有原生动画仅采集英文；游客搜索复用 `animation-transitions.spec.ts` 的英文入退场基准，并检查英文文案及关闭后重开，不再单独录制中文动画。`web-animation-parity.spec.ts` 保留大厅匹配面板入场、品牌固定位置像素的渐进淡入，以及实际 iOS 系统分享面板进退场。已有匹配旋转循环仍独立比较。分享测试检查 Copy 和系统分享目标选项并取消，不触发对外发送；Web 复制链接确认框是浏览器专属，不在 iOS 伪造该对话框。
 

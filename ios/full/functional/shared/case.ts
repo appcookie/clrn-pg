@@ -60,6 +60,13 @@ export class NativeCase {
     for (let i = 0; i < count; i++) await this.device.input.swipe({ x1: width / 2, y1: height * (direction === 'down' ? .78 : .3), x2: width / 2, y2: height * (direction === 'down' ? .3 : .78), duration: 600 });
   }
   async settings(id: string): Promise<void> { await this.tap('settings-tab'); await this.tap(id); }
+  async openOnlineSupport(): Promise<void> {
+    await this.visible('online-service-button'); await this.tap('online-service-button');
+    const start = await this.nodes({ text: /^(New conversation|Start a conversation|Send us a message|新建对话|开始对话)$/i });
+    if (start.length) await this.tap({ text: start[0].text });
+    const editor = { clazz: 'XCUIElementTypeTextView' };
+    await this.visible(editor); await this.count(editor, 1);
+  }
   async openLogin(): Promise<void> { await this.tap('settings-tab'); await this.tap('sign-in-button'); await this.visible('username-or-email-sign-in-button'); }
   async loginForm(): Promise<void> { await this.openLogin(); await this.tap('username-or-email-sign-in-button'); await this.visible('username-input'); }
   async hall(): Promise<void> {

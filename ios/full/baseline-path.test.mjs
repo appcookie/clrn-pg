@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { baselineRelativePath } from './baseline-path.mjs';
-import { iosScenarios } from './scenarios.ts';
+import { buildScenarios } from '../../visual/scenarios.ts';
 
 test('共享场景使用 laiwan_screenshot 的 v1 路径，语言和设备不进入状态 ID', () => {
   assert.equal(baselineRelativePath('zh-Hans-hall.png', 'zh-Hans'),
@@ -54,7 +54,9 @@ test('动画基准只接受英文，中文普通页面仍按实际语言归档',
 test('三语言全部共享页面与声明的后续状态都有稳定模块路径', () => {
   let count = 0;
   for (const locale of ['en', 'zh-Hans', 'zh-Hant']) {
-    for (const scenario of iosScenarios(locale, 'all')) {
+    const shared = buildScenarios({ VISUAL_LOCALES: locale, VISUAL_SCOPE: 'full', VISUAL_SUITE: 'app' })
+      .filter(scenario => scenario.viewport.label === 'mobile' && scenario.group !== 'game-record');
+    for (const scenario of shared) {
       const page = `${locale}-${scenario.pageLabel.replaceAll('_', '-')}`;
       for (const filename of [`${page}.png`, ...(scenario.snapshotStates || [])
         .map(state => `${page}-${state.replaceAll('_', '-')}.png`)]) {

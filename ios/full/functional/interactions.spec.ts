@@ -67,9 +67,8 @@ nativeTest('interaction','INTERACTION-007 横滑标签和游标分页追加、�
   }finally{await ui.network.clearRules();}
 },source+'pagination.spec.ts');
 nativeTest('interaction','INTERACTION-008 真实原生客服草稿清空、关闭与重开','signed-in',async ui=>{
-  await ui.settings('contact-us');await ui.visible('online-service-button');await ui.tap('online-service-button');
-  const start=await ui.nodes({text:/^(New conversation|Start a conversation|Send us a message|新建对话|开始对话)$/i});if(start.length)await ui.tap({text:start[0].text});
-  const editorSelector={clazz:'XCUIElementTypeTextView'};await ui.visible(editorSelector);await ui.count(editorSelector,1);
+  await ui.settings('contact-us'); await ui.openOnlineSupport();
+  const editorSelector={clazz:'XCUIElementTypeTextView'};
   const driver=ui.device.driver;const matches=await driver.request('POST',driver.path('/elements'),{using:'-ios class chain',value:'**/XCUIElementTypeTextView[`visible == 1`]'});
   expect(matches.length).toBe(1);const element=matches[0]['element-6066-11e4-a52e-4f735466cecf'];const draft='IOS Freshchat draft verification';
   await driver.request('POST',driver.path(`/element/${element}/value`),{text:draft});await ui.hasText(editorSelector,draft);

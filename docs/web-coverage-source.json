@@ -3640,7 +3640,7 @@
       ],
       "visualReadySelector": "[data-testid=\"apple-button\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3656,7 +3656,7 @@
       ],
       "visualReadySelector": "[data-testid=\"h5_link1_button\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3672,7 +3672,7 @@
       ],
       "visualReadySelector": "[data-testid=\"download-android-help-view\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3688,7 +3688,7 @@
       ],
       "visualReadySelector": "[data-testid=\"h5-version-help-view\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3704,7 +3704,7 @@
       ],
       "visualReadySelector": "[data-testid=\"download-official-website-help-view\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]

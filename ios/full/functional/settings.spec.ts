@@ -35,14 +35,15 @@ register('SETTINGS-004', 0, 'signed-in', async ui => {
     await ui.visible('faq-screen'); await ui.visible('faq-item-share_laiwan'); await ui.tap('faq-item-share_laiwan');
     await ui.visible('faq-detail-scroll-view'); await ui.visible('faq-detail-image'); await ui.back(); await ui.visible('faq-item-share_laiwan');
     await ui.back(); await ui.visible('online-service-button'); await ui.absent('feedback-button');
+    await ui.openOnlineSupport(); await ui.back();
+    await ui.visible('online-service-button'); await ui.absent('feedback-button');
   }, info, info.outputPath('contact-us-without-userreport.mp4'), 1000, 30);
   await ui.back();
-  // default 渠道可能无下载帮助；明确失败与覆盖缺口，绝不吞错或 skip。
-  await ui.tap('download-help'); await ui.visible('download-help-list'); await ui.tap('apple-button');
-  await ui.hasText('apple_id_site_button','https://appleid.apple.com/'); await ui.visible('h5_link1_button'); await ui.back();
-  for(const [button,screen,body] of [['android-button','download-android-help-view',/Play/i],['h5-button','h5-version-help-view',/computer|phone|电脑|手機|手机/i],['official_website-button','download-official-website-help-view',/download|下载|下載/i]] as const) {
-    await ui.tap(button); await ui.hasText(screen,body); await ui.back(); await ui.visible(button);
-  }
+  // iOS sharing section has Share/OfficialSite, unlike Web and self-host Android.
+  await ui.tap('share-app'); await ui.visible('content-image-background'); await ui.back();
+  await ui.tap('official-site');
+  for (const i of [1, 2, 3]) await ui.hasText(`official-site-${i}-text`, /^https:\/\/\S+$/);
+  await ui.back(); await ui.visible('official-site'); await ui.absent('download-help');
 });
 register('SETTINGS-005', 0, 'signed-in', async ui => {
   await ui.settings('application-management'); await ui.tap('language');

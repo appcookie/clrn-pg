@@ -25,3 +25,16 @@ test('从我的登录后切回大厅，验证大厅登录态才读取真实会�
     'visible:hall-auth-state-signed-in', 'sessions', 'terminate']);
   assert.equal(ui.session, undefined);
 });
+
+test('客服入口打开真实编辑器，必要时进入对话但不发送消息', async () => {
+  const actions = [];
+  const ui = new NativeCase({}, {});
+  ui.visible = async selector => { actions.push(['visible', selector]); };
+  ui.tap = async selector => { actions.push(['tap', selector]); };
+  ui.nodes = async () => [{ text: 'New conversation' }];
+  ui.count = async (selector, count) => { actions.push(['count', selector, count]); };
+  await ui.openOnlineSupport();
+  assert.deepEqual(actions, [['visible', 'online-service-button'], ['tap', 'online-service-button'],
+    ['tap', { text: 'New conversation' }], ['visible', { clazz: 'XCUIElementTypeTextView' }],
+    ['count', { clazz: 'XCUIElementTypeTextView' }, 1]]);
+});
