@@ -1546,7 +1546,7 @@ TypeScript 类型检查和 lint 均通过。
 
 动画清单共有 25 组。当前 PR 自动门禁比较未隔离组的静态截图，并为其中 20 组保留可观看的原始 MP4；其余 5 组在 [隔离目录](../ios/full/quarantined/README.md)逐项列出，暂不运行，也不能视为通过。下文关于中间帧、相位、轨迹及循环变化的描述是后续验证目标，现阶段不在 CI 中断言；实施方案见 [React Native #7056](https://github.com/kevinanew/laiwan_react_native/issues/7056)。
 
-依据 [React Native #7388](https://github.com/kevinanew/laiwan_react_native/issues/7388) 和 [Web 回归 PR #177](https://github.com/kevinanew/clrn/pull/177)，在原固定来源清单上移除三语第三方反馈场景，SETTINGS-004 保留在线客服和 FAQ 入口并断言旧反馈入口不可见；新 Staging iOS 包发布后采集并审查三语联系客服页面。手动 `group=functional, functional_case=settings-help` 仅调度原 SETTINGS-004 用例，保留完整功能断言，并在联系客服与 FAQ 导航过程中保存真实 XCTest MP4 以及原生 PNG。PR/master 门禁范围不变。
+依据 [React Native #7388](https://github.com/kevinanew/laiwan_react_native/issues/7388) 和 [Web 回归 PR #177](https://github.com/kevinanew/clrn/pull/177)，在原固定来源清单上移除三语第三方反馈场景，SETTINGS-004 保留在线客服和 FAQ 入口并断言旧反馈入口不可见；新 Staging iOS 包发布后采集并审查三语联系客服页面。手动 `group=functional, functional_case=settings-help` 仅调度原 SETTINGS-004 用例，保留完整功能断言，并在联系客服与 FAQ 导航过程中保存真实 XCTest MP4 以及原生 PNG。手动 `group=wallet-help, visual_case=contact-us, locale=all, mode=reference` 采集三种语言的独立客服联系页面。PR/master 门禁范围不变。
 
 共享清单现提供 89 个流程/258 个状态，两个独立启动测试补齐 `launch_staging_notice` 与 `launch_branding`，得到 Web mobile 的 **91 个流程、260 个状态/语言**。`ios/full/web-visual-map.ts` 将每个源状态关联到实际注册的测试；契约对三语言分别核对精确状态集合及 Playwright 收集结果。英文 `signed_in_texas_hall/level_up` 由原生升级提示的出现、倒计时、消失关键帧替代同名静态图，因此英文是 **259 个静态状态 + 1 个动画状态**，不能称为 260 张静态图。其他语言保留该静态状态。
 
