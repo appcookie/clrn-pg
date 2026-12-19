@@ -87,7 +87,7 @@ export function keyboardDismissTarget(nodes: NativeNode[]): NativeNode | undefin
   const done = descendants(keyboard).find(node => node.visible && node.enabled
     && node.clazz === 'XCUIElementTypeButton' && /^(Done|完成|完畢)$/.test(node.text || ''));
   if (done) return done;
-  const interactive = new Set(nodes.filter(node => /Button|Link|Cell|TextField|TextView|Keyboard|StatusBar/.test(node.clazz)).flatMap(descendants));
+  const interactive = new Set(nodes.filter(isKeyboardInteractiveNode).flatMap(descendants));
   return nodes.filter(node => node.visible && node.enabled && node.clazz === 'XCUIElementTypeStaticText'
     // Ignore the empty sign-in navigation title; tapping it cannot dismiss the keyboard.
     && !!node.text?.trim() && !interactive.has(node) && node.bounds.y >= 0
@@ -428,4 +428,10 @@ function missingTransientElement(error: unknown) {
 
 function transientText(text: unknown) {
   return typeof text === 'string' ? text : undefined;
+}
+
+// React Native touchables may be exposed as Other or StaticText instead of Button.
+function isKeyboardInteractiveNode(node: NativeNode): boolean {
+  return /Button|Link|Cell|TextField|TextView|Keyboard|StatusBar/.test(node.clazz)
+    || /(?:^|-)button(?:-|$)/i.test(node.res || '');
 }

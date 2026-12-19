@@ -94,6 +94,18 @@ test('隐藏键盘不会点击 Return 或提交按钮中的文本', () => {
   key.text = 'Done';
   assert.equal(keyboardDismissTarget([button, submit, keyboard, key, title]), key);
 });
+test('中文登录页的 RN 找回密码 TouchableOpacity 不能作为键盘隐藏目标', () => {
+  const node = (res, clazz, text, y, children = []) => ({ res, clazz, text, visible: true, enabled: true,
+    bounds: { x: 0, y, width: 100, height: 20 }, children });
+  const linkTitle = node('forget-password-button-title', 'XCUIElementTypeStaticText', '找回密码', 200);
+  const link = node('forget-password-button', 'XCUIElementTypeOther', '找回密码', 200, [linkTitle]);
+  const usernameLabel = node('username-input-title', 'XCUIElementTypeStaticText', '用户名或电子邮箱', 100);
+  const keyboard = node('keyboard', 'XCUIElementTypeKeyboard', '', 300);
+  assert.equal(keyboardDismissTarget([linkTitle, link, usernameLabel, keyboard]), usernameLabel);
+  linkTitle.text = '找回密碼';
+  assert.equal(keyboardDismissTarget([linkTitle, usernameLabel, keyboard]), usernameLabel);
+  assert.equal(keyboardDismissTarget([linkTitle, link, keyboard]), undefined);
+});
 test('收键盘命令返回成功但键盘仍可见时，必须执行安全备用点击并确认消失', async () => {
   const keyboard = { clazz: 'XCUIElementTypeKeyboard', visible: true, enabled: true,
     bounds: { x: 0, y: 600, width: 393, height: 250 }, children: [] };

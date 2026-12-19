@@ -15,7 +15,7 @@
   "applicationCommit": "36142b64770331e3cfae173d830bcb784b478732",
   "packageSha256": "8c477f381b6a08092a2b7d9f2d4d5a6a92ce512ce533d3307d41778dde9a47b9",
   "simulator": "iPhone 16 / iOS 18.5",
-  "review": "原有 77 张真实 PNG 保留原始来源与审查结论。新增图片逐图查看真实动画相位，单独在 files[].source 记录通过的采集运行、工作流提交和产物；所有 PNG 校验原始 SHA-256。动画仅保留英文。先前部分更新 6 张英文登录提示静态及搜索动画 PNG；更新图的独立来源在 files[].source，顶层来源仍描述原始基准集合。本次针对构建 36 的用户协议页面，仅更新经逐图审查的 en、zh-Hans、zh-Hant 三张原图；每张独立记录运行与产物，保留其余图片的原始来源。",
+  "review": "原有 77 张真实 PNG 保留原始来源与审查结论。新增图片逐图查看真实动画相位，单独在 files[].source 记录通过的采集运行、工作流提交和产物；所有 PNG 校验原始 SHA-256。动画仅保留英文。先前部分更新 6 张英文登录提示静态及搜索动画 PNG；更新图的独立来源在 files[].source，顶层来源仍描述原始基准集合。本次针对构建 36 的用户协议页面，仅更新经逐图审查的 en、zh-Hans、zh-Hant 三张原图；每张独立记录运行与产物，保留其余图片的原始来源。 本轮新增正式候选 iOS build 302 的英文客服联系页面原图，独立审查源及 SHA 保留；其余语言待实际通过后补齐。",
   "knownIssues": [
     {
       "id": "staging-cta-obscured",
@@ -9616,6 +9616,22 @@
         "packageSha256": "7479633c59def30710e501db993b478761eda07fbc2f96d4dae1da656532d089"
       },
       "review": "逐图查看通过的英文德州大厅原生截图：自动带入、双人举报、个人榜单、猜牌中奖 +10、等级提示和加载画面完整；入退场保留真实中途相位，原始 PNG 未改动。"
+    },
+    {
+      "path": "help/signed-in-contact-us/signed-in-contact-us/ios/iphone16-ios18.5/en/page/default.png",
+      "sha256": "b25b8eabe34e60757550a78da123d42d554b40f996f2571d0fe9c95d2942ff6a",
+      "source": {
+        "sourceRun": 50537962648,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50537962648",
+        "sourceWorkflowHead": "f9f262c9885832bd0f8c46a2f2c627939fde0724",
+        "sourceArtifacts": [
+          "ios-business-app-50537962648-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对英文原生 Customer Support 页面，只有 FAQ 与 Online service 两项，无第三方反馈入口；保留原始 PNG。"
     }
   ],
   "sourceWorkflowHead": "a3f35c02d9ed201f12d7c63dff5530653f80115b"
