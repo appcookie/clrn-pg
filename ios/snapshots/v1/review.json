@@ -15,7 +15,7 @@
   "applicationCommit": "36142b64770331e3cfae173d830bcb784b478732",
   "packageSha256": "8c477f381b6a08092a2b7d9f2d4d5a6a92ce512ce533d3307d41778dde9a47b9",
   "simulator": "iPhone 16 / iOS 18.5",
-  "review": "原有 77 张真实 PNG 保留原始来源与审查结论。新增图片逐图查看真实动画相位，单独在 files[].source 记录通过的采集运行、工作流提交和产物；所有 PNG 校验原始 SHA-256。动画仅保留英文。先前部分更新 6 张英文登录提示静态及搜索动画 PNG；更新图的独立来源在 files[].source，顶层来源仍描述原始基准集合。本次针对构建 36 的用户协议页面，仅更新经逐图审查的 en、zh-Hans、zh-Hant 三张原图；每张独立记录运行与产物，保留其余图片的原始来源。 本轮新增正式候选 iOS build 302 的英文客服联系页面原图，独立审查源及 SHA 保留；其余语言待实际通过后补齐。",
+  "review": "原有 77 张真实 PNG 保留原始来源与审查结论。新增图片逐图查看真实动画相位，单独在 files[].source 记录通过的采集运行、工作流提交和产物；所有 PNG 校验原始 SHA-256。动画仅保留英文。先前部分更新 6 张英文登录提示静态及搜索动画 PNG；更新图的独立来源在 files[].source，顶层来源仍描述原始基准集合。本次针对构建 36 的用户协议页面，仅更新经逐图审查的 en、zh-Hans、zh-Hant 三张原图；每张独立记录运行与产物，保留其余图片的原始来源。 本轮新增正式候选 iOS build 302 的英文客服联系页面原图，独立审查源及 SHA 保留；修复后三语 reference 3/3 通过，英文原图 SHA 完全一致，新增简中、繁中独立审查图及来源。",
   "knownIssues": [
     {
       "id": "staging-cta-obscured",
@@ -9632,6 +9632,38 @@
         "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
       },
       "review": "逐图核对英文原生 Customer Support 页面，只有 FAQ 与 Online service 两项，无第三方反馈入口；保留原始 PNG。"
+    },
+    {
+      "path": "help/signed-in-contact-us/signed-in-contact-us/ios/iphone16-ios18.5/zh-Hans/page/default.png",
+      "sha256": "bb636f377363d9532e801314e8b1c501118b2cc1217b6bb63929f38069edfdaf",
+      "source": {
+        "sourceRun": 50542310935,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50542310935",
+        "sourceWorkflowHead": "daa1b980d79adc72e8e231fdfe08e0c55c6806bc",
+        "sourceArtifacts": [
+          "ios-business-app-50542310935-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对简体中文原生客服联系页面，常见问题与在线客服两项可见且完整，无第三方反馈入口；保留原始 PNG。"
+    },
+    {
+      "path": "help/signed-in-contact-us/signed-in-contact-us/ios/iphone16-ios18.5/zh-Hant/page/default.png",
+      "sha256": "f476a89fa96ec80d82d5735f85429ebf3834b13d2c8001c2fe75a2d4fbdc2f20",
+      "source": {
+        "sourceRun": 50542310935,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50542310935",
+        "sourceWorkflowHead": "daa1b980d79adc72e8e231fdfe08e0c55c6806bc",
+        "sourceArtifacts": [
+          "ios-business-app-50542310935-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对繁體中文原生客服联系页面，常见问题与在线客服两项可见且完整，无第三方反馈入口；保留原始 PNG。"
     }
   ],
   "sourceWorkflowHead": "a3f35c02d9ed201f12d7c63dff5530653f80115b"

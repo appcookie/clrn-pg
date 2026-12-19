@@ -90,6 +90,9 @@ export class NativeCase {
       stage = '校验登录响应';
       success(response as ApiResponse);
       stage = '等待大厅登录态';
+      // 登录返回发起页面（我的）；显式切回大厅再核对其登录态。
+      await this.visible('hall-tab');
+      await this.tap('hall-tab');
       await this.visible('hall-auth-state-signed-in');
       stage = '读取原生会话';
       const sessions = await this.network.sessions();
