@@ -88,6 +88,13 @@ test('手动定向功能验证只调度一个用例，PR 事件不能缩减功�
     assert.deepEqual(chosenVisual.include.map(entry => entry.locale), ['zh-Hans', 'zh-Hant', 'en']);
     assert.ok(chosenVisual.include.every(entry => entry.filter === 'signed_in_contact_us$'));
     assert.notEqual(run({ ...visual, GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+    const auth = { CI_FUNCTIONAL_CASE: 'all', CI_IOS_GROUP: 'guest', CI_IOS_LOCALE: 'all', CI_VISUAL_CASE: 'auth-refresh' };
+    assert.equal(run(auth).status, 0);
+    const authMatrix = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
+    assert.equal(authMatrix.include.length, 4);
+    assert.ok(authMatrix.include.every(entry => entry.account === '' && entry.shard.startsWith('auth-refresh-')));
+    assert.ok(authMatrix.include.every(entry => entry.shard === 'auth-refresh-startup' ? entry.locale === 'en' : entry.filter.includes('login_pick_country_code')));
+    assert.notEqual(run({ ...auth, GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

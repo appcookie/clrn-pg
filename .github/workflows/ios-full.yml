@@ -27,10 +27,10 @@ on:
         default: all
         options: [all, club-search-results, settings-help]
       visual_case:
-        description: 手动 wallet-help 定向页面；PR 门禁仍执行原有完整范围
+        description: 手动 wallet-help 或 guest 定向页面；PR 门禁仍执行原有完整范围
         type: choice
         default: all
-        options: [all, contact-us]
+        options: [all, contact-us, auth-refresh]
       animation_case:
         description: 手动可填 animation-编号；隔离组 20 可填 animation-20/themes、voice_records 或 interactions
         type: string

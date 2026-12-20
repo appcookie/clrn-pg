@@ -1,5 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { iosAccountMatrix, availableCiAccounts, quarantinedAnimationCases } from './ci-accounts.mjs';
+import { guestScreenshotTests } from '../ios/full/guest-screenshot-contract.mjs';
 import animationInventory from '../ios/full/animation-gate-cases.json' with { type: 'json' };
 
 if (!process.env.GITHUB_OUTPUT) throw new Error('账号调度脚本只能由 GitHub Actions 执行。');
@@ -24,11 +25,17 @@ if (requestedFunctionalCase !== 'all') {
 }
 const requestedVisualCase = process.env.CI_VISUAL_CASE || 'all';
 if (requestedVisualCase !== 'all') {
-  if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || group !== 'wallet-help' || requestedVisualCase !== 'contact-us') {
-    throw new Error('定向客服联系页面仅允许手动运行 wallet-help，不能缩减 PR 门禁。');
-  }
-  matrix.include = matrix.include.map(entry => ({ ...entry, shard: 'contact-us',
-    filter: 'signed_in_contact_us$', label: `wallet-help / ${entry.locale} / contact-us` }));
+  if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch') throw new Error('定向视觉页面不能缩减 PR 门禁。');
+  if (group === 'wallet-help' && requestedVisualCase === 'contact-us') {
+    matrix.include = matrix.include.map(entry => ({ ...entry, shard: 'contact-us',
+      filter: 'signed_in_contact_us$', label: `wallet-help / ${entry.locale} / contact-us` }));
+  } else if (group === 'guest' && requestedVisualCase === 'auth-refresh') {
+    matrix.include = matrix.include.filter(entry => entry.shard === 'pages' || entry.locale === 'en').map(entry => {
+      const shard = `auth-refresh-${entry.shard}`;
+      const filter = guestScreenshotTests(entry.locale, shard).map(row => row.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      return { ...entry, shard, filter: `(?:${filter})$`, label: `guest / ${entry.locale} / ${shard}` };
+    });
+  } else throw new Error('定向视觉用例与业务组不匹配。');
 }
 if (process.env.CI_ANIMATION_CASE) {
   if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || !['pr', 'animations', 'quarantined'].includes(group)) {

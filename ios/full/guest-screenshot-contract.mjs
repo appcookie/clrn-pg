@@ -12,7 +12,7 @@ const pages = [
 ];
 export function guestScreenshotTests(locale, shard = 'all') {
   if (!['en', 'zh-Hans', 'zh-Hant'].includes(locale)) throw new Error(`未知语言：${locale}`);
-  if (!['all', 'pages', 'startup'].includes(shard)) throw new Error(`未知游客分片：${shard}`);
+  if (!['all', 'pages', 'startup', 'auth-refresh-pages', 'auth-refresh-startup'].includes(shard)) throw new Error(`未知游客分片：${shard}`);
   const pageTests = pages.map(([group, page]) => ({
     file: 'tests/parity.spec.ts', title: `${locale} / ${group} / ${page}`,
     images: [`${locale}-${page.replaceAll('_', '-')}.png`],
@@ -27,6 +27,14 @@ export function guestScreenshotTests(locale, shard = 'all') {
     { file: 'tests/auth.spec.ts', title: 'iOS Staging 登录与找回密码页面视觉回归',
       images: ['login-welcome.png', 'login-username.png', 'forgot-password-method.png', 'forgot-password-email.png'] },
   );
+  if (shard === 'auth-refresh-pages') {
+    const selected = ['login', 'login_username', 'login_forgot_password_email', 'login_phone', 'login_pick_country_code'];
+    return pageTests.filter(row => selected.includes(row.title.split(' / ').at(-1)));
+  }
+  if (shard === 'auth-refresh-startup') {
+    if (locale !== 'en') throw new Error('登录冒烟仅有英文原生执行器');
+    return startup.filter(row => row.file === 'tests/auth.spec.ts');
+  }
   return shard === 'pages' ? pageTests : shard === 'startup' ? startup : [...pageTests, ...startup];
 }
 
