@@ -97,6 +97,8 @@ export function startMitmdump(port: number, directory: string, token: string,
     '--set', 'connection_strategy=lazy',
     '--set', 'flow_detail=0',
     '--set', 'termlog_verbosity=error',
+    ...(environment.IOS_FUNCTIONAL === 'true' ? ['--allow-hosts',
+      String.raw`^(?:test-mitmproxy\.invalid|api\.shafayouxi\.org|[a-zA-Z0-9.-]+\.api\.staging\.laiwan\.shafayouxi\.com):[0-9]+$`] : []),
     '-s', addonPath,
   ], {
     env: directEnvironment(environment, token),
