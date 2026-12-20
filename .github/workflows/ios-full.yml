@@ -179,6 +179,9 @@ jobs:
           CLRN_IOS_CI_TEST_ACCOUNTS: ${{ secrets.CLRN_IOS_CI_TEST_ACCOUNTS }}
           TESTING_API_TOKEN: ${{ secrets.TESTING_API_TOKEN }}
         run: node scripts/run-ios-business.mjs
+      - name: 在线客服模拟器日志分类诊断
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.functional_case == 'settings-help' && env.IOS_SIMULATOR_UDID != ''
+        run: python ios/full/support-log-diagnostics.py
       - name: 恢复 runner 代理设置
         if: always()
         run: node ios/full/system-proxy.mjs restore
