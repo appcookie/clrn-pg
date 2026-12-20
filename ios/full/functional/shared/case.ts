@@ -61,10 +61,25 @@ export class NativeCase {
   }
   async settings(id: string): Promise<void> { await this.tap('settings-tab'); await this.tap(id); }
   async openOnlineSupport(): Promise<void> {
-    await this.visible('online-service-button'); await this.tap('online-service-button');
-    const start = await this.nodes({ text: /^(New conversation|Start a conversation|Send us a message|新建对话|开始对话)$/i });
-    if (start.length) await this.tap({ text: start[0].text });
+    const link = 'online-service-button';
+    const conversation = { text: /^(New conversation|Start a conversation|Send us a message|新建对话|开始对话)$/i };
     const editor = { clazz: 'XCUIElementTypeTextView' };
+    const waitForEntry = () => expect.poll(async () => (await this.nodes(conversation)).length + (await this.nodes(editor)).length,
+      { timeout: 20_000 }).toBeGreaterThan(0);
+    // A visible underlying control can be reported during the FAQ closing animation.
+    await this.device.wait({ res: 'faq-screen' }, { state: 'gone' });
+    await this.visible(link); await this.tap(link);
+    try { await waitForEntry(); }
+    catch (error) {
+      const nodes = await this.device.nodes();
+      const stillOnContact = nodes.some(node => node.res === link && node.visible !== false);
+      const alert = nodes.some(node => node.clazz === 'XCUIElementTypeAlert' && node.visible !== false);
+      if (!stillOnContact || alert) throw error;
+      // A no-op opening can be retried once; never dismiss errors or accept an unchanged screen.
+      await this.tap(link); await waitForEntry();
+    }
+    const start = await this.nodes(conversation);
+    if (start.length) await this.tap({ text: start[0].text });
     await this.visible(editor); await this.count(editor, 1);
   }
   async openLogin(): Promise<void> { await this.tap('settings-tab'); await this.tap('sign-in-button'); await this.visible('username-or-email-sign-in-button'); }
