@@ -11,10 +11,10 @@
     "animationsMatrixTests": 41,
     "interactionsDistinctTests": 8,
     "interactionsMatrixTests": 16,
-    "visualMobileFlowsPerLocale": 92,
-    "visualMobileStatesPerLocale": 261,
-    "visualAllLocaleViewportFlows": 408,
-    "visualAllLocaleViewportStates": 1422,
+    "visualMobileFlowsPerLocale": 91,
+    "visualMobileStatesPerLocale": 260,
+    "visualAllLocaleViewportFlows": 405,
+    "visualAllLocaleViewportStates": 1419,
     "functionalCreationDistinctTests": 7,
     "functionalExistingDistinctTests": 53
   },
@@ -3601,22 +3601,6 @@
       ]
     },
     {
-      "pageLabel": "signed_in_feedback",
-      "group": "help",
-      "signIn": true,
-      "tabTestId": "settings-tab",
-      "navClickTestIds": [
-        "contact-us",
-        "feedback-button"
-      ],
-      "visualReadySelector": "[data-testid=\"feedback-user-report-screen\"]",
-      "browserOnly": false,
-      "androidOverlap": "Shared mobile visual flow; game/record suites adapted separately.",
-      "snapshotStates": [
-        "default"
-      ]
-    },
-    {
       "pageLabel": "signed_in_share_app",
       "group": "help",
       "signIn": true,
@@ -3656,7 +3640,7 @@
       ],
       "visualReadySelector": "[data-testid=\"apple-button\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3672,7 +3656,7 @@
       ],
       "visualReadySelector": "[data-testid=\"h5_link1_button\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3688,7 +3672,7 @@
       ],
       "visualReadySelector": "[data-testid=\"download-android-help-view\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3704,7 +3688,7 @@
       ],
       "visualReadySelector": "[data-testid=\"h5-version-help-view\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]
@@ -3720,7 +3704,7 @@
       ],
       "visualReadySelector": "[data-testid=\"download-official-website-help-view\"]",
       "browserOnly": false,
-      "androidOverlap": "Unavailable in Android default distribution channel; verify iOS package channel.",
+      "androidOverlap": "Web and Android self-host only; iOS has no download-help entry and SETTINGS-004 asserts native absence.",
       "snapshotStates": [
         "default"
       ]

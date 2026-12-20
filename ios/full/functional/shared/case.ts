@@ -60,6 +60,28 @@ export class NativeCase {
     for (let i = 0; i < count; i++) await this.device.input.swipe({ x1: width / 2, y1: height * (direction === 'down' ? .78 : .3), x2: width / 2, y2: height * (direction === 'down' ? .3 : .78), duration: 600 });
   }
   async settings(id: string): Promise<void> { await this.tap('settings-tab'); await this.tap(id); }
+  async openOnlineSupport(): Promise<void> {
+    const link = 'online-service-button';
+    const conversation = { text: /^(New conversation|Start a conversation|Send us a message|新建对话|开始对话)$/i };
+    const editor = { clazz: 'XCUIElementTypeTextView' };
+    const waitForEntry = () => expect.poll(async () => (await this.nodes(conversation)).length + (await this.nodes(editor)).length,
+      { timeout: 20_000 }).toBeGreaterThan(0);
+    // A visible underlying control can be reported during the FAQ closing animation.
+    await this.device.wait({ res: 'faq-screen' }, { state: 'gone' });
+    await this.visible(link); await this.tap(link);
+    try { await waitForEntry(); }
+    catch (error) {
+      const nodes = await this.device.nodes();
+      const stillOnContact = nodes.some(node => node.res === link && node.visible !== false);
+      const alert = nodes.some(node => node.clazz === 'XCUIElementTypeAlert' && node.visible !== false);
+      if (!stillOnContact || alert) throw error;
+      // A no-op opening can be retried once; never dismiss errors or accept an unchanged screen.
+      await this.tap(link); await waitForEntry();
+    }
+    const start = await this.nodes(conversation);
+    if (start.length) await this.tap({ text: start[0].text });
+    await this.visible(editor); await this.count(editor, 1);
+  }
   async openLogin(): Promise<void> { await this.tap('settings-tab'); await this.tap('sign-in-button'); await this.visible('username-or-email-sign-in-button'); }
   async loginForm(): Promise<void> { await this.openLogin(); await this.tap('username-or-email-sign-in-button'); await this.visible('username-input'); }
   async hall(): Promise<void> {
@@ -90,6 +112,9 @@ export class NativeCase {
       stage = '校验登录响应';
       success(response as ApiResponse);
       stage = '等待大厅登录态';
+      // 登录返回发起页面（我的）；显式切回大厅再核对其登录态。
+      await this.visible('hall-tab');
+      await this.tap('hall-tab');
       await this.visible('hall-auth-state-signed-in');
       stage = '读取原生会话';
       const sessions = await this.network.sessions();

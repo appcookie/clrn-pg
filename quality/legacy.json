@@ -3045,26 +3045,6 @@
   {
     "tool": "eslint",
     "file": "visual/src/support/networkMocks.ts",
-    "line": 223,
-    "column": 61,
-    "rule": "architecture/no-network-fabrication",
-    "message": "禁止在 JS/TS 中新增网络响应伪造入口 fulfill；响应实现应放在 Python 代理层。",
-    "anchor": "1a47221247275bd65e84b80f11db56c4d7b313f3d4d876ce4e69c4b92ab28711",
-    "reason": "基线共享 Web 视觉网络响应夹具/原生适配器；待迁往 Python 代理，禁止新增或修改此入口。"
-  },
-  {
-    "tool": "eslint",
-    "file": "visual/src/support/networkMocks.ts",
-    "line": 223,
-    "column": 9,
-    "rule": "architecture/no-network-fabrication",
-    "message": "禁止在 JS/TS 中新增网络响应伪造入口 route；响应实现应放在 Python 代理层。",
-    "anchor": "1a47221247275bd65e84b80f11db56c4d7b313f3d4d876ce4e69c4b92ab28711",
-    "reason": "基线共享 Web 视觉网络响应夹具/原生适配器；待迁往 Python 代理，禁止新增或修改此入口。"
-  },
-  {
-    "tool": "eslint",
-    "file": "visual/src/support/networkMocks.ts",
     "line": 40,
     "column": 9,
     "rule": "architecture/no-network-fabrication",

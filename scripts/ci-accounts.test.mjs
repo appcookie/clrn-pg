@@ -52,7 +52,7 @@ test('functional五片账号槽位独立稳定，少量账号只复用已配置�
   assert.match(readFileSync(new URL('./ios-ci-native.mjs', import.meta.url), 'utf8'), /'--fully-parallel', '--workers', '1'/);
 });
 
-test('手动俱乐部搜索采图只调度一个用例，PR 事件不能缩减功能组', async () => {
+test('手动定向功能验证只调度一个用例，PR 事件不能缩减功能组', async () => {
   const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
@@ -76,6 +76,25 @@ test('手动俱乐部搜索采图只调度一个用例，PR 事件不能缩减�
     assert.equal(matrix.include[0].playwrightShard, '');
     assert.match(matrix.include[0].filter, /CLUB-007\/1/);
     assert.notEqual(run({ GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+    assert.equal(run({ CI_FUNCTIONAL_CASE: 'settings-help' }).status, 0);
+    const chosen = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
+    assert.equal(chosen.include.length, 1);
+    assert.equal(chosen.include[0].filter, 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$');
+    assert.equal(chosen.include[0].playwrightShard, '');
+    assert.notEqual(run({ CI_FUNCTIONAL_CASE: 'settings-help', GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+    const visual = { CI_FUNCTIONAL_CASE: 'all', CI_IOS_GROUP: 'wallet-help', CI_IOS_LOCALE: 'all', CI_VISUAL_CASE: 'contact-us' };
+    assert.equal(run(visual).status, 0);
+    const chosenVisual = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
+    assert.deepEqual(chosenVisual.include.map(entry => entry.locale), ['zh-Hans', 'zh-Hant', 'en']);
+    assert.ok(chosenVisual.include.every(entry => entry.filter === 'signed_in_contact_us$'));
+    assert.notEqual(run({ ...visual, GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+    const auth = { CI_FUNCTIONAL_CASE: 'all', CI_IOS_GROUP: 'guest', CI_IOS_LOCALE: 'all', CI_VISUAL_CASE: 'auth-refresh' };
+    assert.equal(run(auth).status, 0);
+    const authMatrix = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
+    assert.equal(authMatrix.include.length, 4);
+    assert.ok(authMatrix.include.every(entry => entry.account === '' && entry.shard.startsWith('auth-refresh-')));
+    assert.ok(authMatrix.include.every(entry => entry.shard === 'auth-refresh-startup' ? entry.locale === 'en' : entry.filter.includes('login_pick_country_code')));
+    assert.notEqual(run({ ...auth, GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

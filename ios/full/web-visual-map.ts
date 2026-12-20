@@ -1,8 +1,8 @@
 import { buildScenarios } from '../../visual/scenarios';
-import { iosScenarios } from './scenarios';
+import { iosScenarios, iosUnavailableVisualFlows } from './scenarios';
 export function webVisualMapping(locale = 'en') {
   const cases = buildScenarios({ VISUAL_LOCALES: locale, VISUAL_SCOPE: 'full', VISUAL_SUITE: 'all' })
-    .filter(row => row.viewport.label === 'mobile');
+    .filter(row => row.viewport.label === 'mobile' && !iosUnavailableVisualFlows.has(row.pageLabel));
   const applications = new Set(iosScenarios(locale, 'all').map(row => row.pageLabel));
   const rows = cases.flatMap(row => (row.snapshotStates || ['default']).map(state => {
     const kind = applications.has(row.pageLabel) ? 'application' : row.group === 'game-record' ? 'records'

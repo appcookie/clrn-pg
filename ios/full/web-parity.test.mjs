@@ -5,6 +5,7 @@ import { collectPlaywright } from '../../scripts/playwright-collection.mjs';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { webVisualMapping } from './web-visual-map.ts';
+import { iosUnavailableVisualFlows } from './scenarios.ts';
 import { requireFade } from './web-animation-parity.ts';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const source = JSON.parse(readFileSync(new URL('../../docs/web-coverage-source.json', import.meta.url), 'utf8'));
@@ -14,12 +15,18 @@ function collect(locale) {
   const specs=[]; const visit = suite => { specs.push(...(suite.specs || [])); for(const child of suite.suites || [])visit(child); };
   report.suites.forEach(visit); return specs;
 }
-test('Web92流程261状态逐个对应实际注册的三语言原生测试，level_up明确采用动画替代', () => {
-  const expected = source.visualMobileFlows.flatMap(row => row.snapshotStates.map(state => `${row.pageLabel}/${state}`)).sort();
-  assert.equal(source.visualMobileFlows.length,92); assert.equal(expected.length,261);
+test('Web91流程260状态中五个下载帮助页面明确无 iOS 入口，其余86流程255状态均注册三语原生测试', () => {
+  const unavailable = ['signed_in_download_help', 'signed_in_download_help_apple', 'signed_in_download_help_android',
+    'signed_in_download_help_h5', 'signed_in_download_help_official'];
+  assert.deepEqual([...iosUnavailableVisualFlows].sort(), unavailable.sort());
+  const all = source.visualMobileFlows.flatMap(row => row.snapshotStates.map(state => `${row.pageLabel}/${state}`)).sort();
+  const expected = source.visualMobileFlows.filter(row => !iosUnavailableVisualFlows.has(row.pageLabel))
+    .flatMap(row => row.snapshotStates.map(state => `${row.pageLabel}/${state}`)).sort();
+  assert.equal(source.visualMobileFlows.length,91); assert.equal(all.length,260); assert.equal(expected.length,255);
   for(const locale of ['en','zh-Hans','zh-Hant']) {
     const mapping=webVisualMapping(locale), specs=collect(locale);
     assert.deepEqual(mapping.map(row=>`${row.pageLabel}/${row.state}`).sort(),expected);
+    assert.ok(specs.every(spec => !unavailable.some(page => spec.title.endsWith(` / ${page}`))));
     for(const row of mapping) {
       const found=specs.find(spec=>spec.title===row.title && spec.file.endsWith(row.file.replace('ios/full/','')));
       assert.ok(found,`${locale} ${row.pageLabel}/${row.state}: 未注册执行器 ${row.title}`);
