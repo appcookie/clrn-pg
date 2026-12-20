@@ -15,7 +15,7 @@
   "applicationCommit": "36142b64770331e3cfae173d830bcb784b478732",
   "packageSha256": "8c477f381b6a08092a2b7d9f2d4d5a6a92ce512ce533d3307d41778dde9a47b9",
   "simulator": "iPhone 16 / iOS 18.5",
-  "review": "原有 77 张真实 PNG 保留原始来源与审查结论。新增图片逐图查看真实动画相位，单独在 files[].source 记录通过的采集运行、工作流提交和产物；所有 PNG 校验原始 SHA-256。动画仅保留英文。先前部分更新 6 张英文登录提示静态及搜索动画 PNG；更新图的独立来源在 files[].source，顶层来源仍描述原始基准集合。本次针对构建 36 的用户协议页面，仅更新经逐图审查的 en、zh-Hans、zh-Hant 三张原图；每张独立记录运行与产物，保留其余图片的原始来源。 本轮新增正式候选 iOS build 302 的英文客服联系页面原图，独立审查源及 SHA 保留；修复后三语 reference 3/3 通过，英文原图 SHA 完全一致，新增简中、繁中独立审查图及来源。",
+  "review": "原有 77 张真实 PNG 保留原始来源与审查结论。新增图片逐图查看真实动画相位，单独在 files[].source 记录通过的采集运行、工作流提交和产物；所有 PNG 校验原始 SHA-256。动画仅保留英文。先前部分更新 6 张英文登录提示静态及搜索动画 PNG；更新图的独立来源在 files[].source，顶层来源仍描述原始基准集合。本次针对构建 36 的用户协议页面，仅更新经逐图审查的 en、zh-Hans、zh-Hant 三张原图；每张独立记录运行与产物，保留其余图片的原始来源。 本轮新增正式候选 iOS build 302 的英文客服联系页面原图，独立审查源及 SHA 保留；修复后三语 reference 3/3 通过，英文原图 SHA 完全一致，新增简中、繁中独立审查图及来源。 候选 build 302 下真实英文、简中、繁中登录页面及英文登录冒烟共19张候选逐图与历史基准比较；原生登录/用户名规则/邮箱布局/国家区号的18张变更对应已合并应用 Issue #7317、#7333、#7359、#7371、#7406 及 PR #7413，逐图更新并记录独立来源，找回密码方式页像素完全一致，保留原基准。未改变视觉阈值或默认门禁。",
   "knownIssues": [
     {
       "id": "staging-cta-obscured",
@@ -83,7 +83,19 @@
     },
     {
       "path": "auth/login/login-forgot-password-email/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "20f18b3ca9fd6a63d95012e5383f670a55088c608fb1640072121250f56b8e8e"
+      "sha256": "bf738ea723f10410574d6fa2c1c88ecbe0475d5311be162f362951324046c15e",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：邮箱输入行标签及占位符布局修复，控件完整可见；应用 #7406。"
     },
     {
       "path": "auth/login/login-forgot-password-sms/ios/iphone16-ios18.5/en/page/default.png",
@@ -103,11 +115,35 @@
     },
     {
       "path": "auth/login/login-phone/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "6aeb524cbc2d7f7544c9696dea156de318054bdcb7199a4859fb58e9acda4e7c"
+      "sha256": "9fac21980f3c43b6221c6988dcaa35b54b86905b13f71afc4c3a2ad6996e18cc",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：手机号登录表单与红色 Staging 提示正常本地化、布局完整；应用 #7317、#7371。"
     },
     {
       "path": "auth/login/login-pick-country-code/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "85e827b5b26ea6a04042aa962bc1a374b3e38055104b4f84bc037a57ecf63a55"
+      "sha256": "00eab212393133c713686ca9cbc4ea9087993871b2e42fc1b0f48c60df429634",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：国家地区索引按英文名称重新分组及排序，热门地区、国家名和区号保持；应用 #7413。"
     },
     {
       "path": "auth/login/login-user-agreement/ios/iphone16-ios18.5/en/page/default.png",
@@ -131,11 +167,35 @@
     },
     {
       "path": "auth/login/login-username/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "b5e25b142c61ab5dbd7cde75b6ab517a48841259b4053a4e340e7a974f265a47"
+      "sha256": "e2f551cb63938e961bdc84d715107c4afb627783b04d252049433c63a23c4cc8",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：英文用户名格式提示与实际6–29位字母数字句点规则一致，表单完整；应用 #7333、#7359。"
     },
     {
       "path": "auth/login/login/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "6be28911f90a44b478ba837069a048966923624d54f3d7239a63efc98032c02b"
+      "sha256": "4e52bbabfb4b0e4b539abdae2c831a7da299baddcfdf026da6b99b3a962515ae",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：登录方式及 Staging 提示正确本地化，功能入口完整；应用 #7317、#7371。"
     },
     {
       "path": "hall/search/search-sign-in-prompt/ios/iphone16-ios18.5/en/page/default.png",
@@ -155,7 +215,19 @@
     },
     {
       "path": "auth/login/smoke-forgot-password-email/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "20f18b3ca9fd6a63d95012e5383f670a55088c608fb1640072121250f56b8e8e"
+      "sha256": "bf738ea723f10410574d6fa2c1c88ecbe0475d5311be162f362951324046c15e",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：英文登录冒烟的邮箱输入行与共享页面一致，标签和占位符完整；应用 #7406。"
     },
     {
       "path": "auth/login/smoke-forgot-password-method/ios/iphone16-ios18.5/en/page/default.png",
@@ -175,11 +247,35 @@
     },
     {
       "path": "auth/login/smoke-login-username/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "b5e25b142c61ab5dbd7cde75b6ab517a48841259b4053a4e340e7a974f265a47"
+      "sha256": "e2f551cb63938e961bdc84d715107c4afb627783b04d252049433c63a23c4cc8",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：英文用户名格式提示与实际6–29位字母数字句点规则一致，表单完整；应用 #7333、#7359。"
     },
     {
       "path": "auth/login/smoke-login-welcome/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "6be28911f90a44b478ba837069a048966923624d54f3d7239a63efc98032c02b"
+      "sha256": "4e52bbabfb4b0e4b539abdae2c831a7da299baddcfdf026da6b99b3a962515ae",
+      "source": {
+        "sourceRun": 50569260833,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569260833-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：英文登录冒烟提示与共享页面一致，Staging 正确本地化；应用 #7317、#7371。"
     },
     {
       "path": "launch/launch/native-launch-and-staging-notice/ios/iphone16-ios18.5/en/animation/end.png",
@@ -303,7 +399,19 @@
     },
     {
       "path": "auth/login/login-forgot-password-email/ios/iphone16-ios18.5/zh-Hans/page/default.png",
-      "sha256": "570524be76ea49dba9f7469160a6cf61736811d7d22d38a90dc1c551cf9de128"
+      "sha256": "e7dc526050956b49a9e7b70ed6a387c22d98dfb3e366da8204743c8ee52070f0",
+      "source": {
+        "sourceRun": 50569265061,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569265061",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569265061-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：邮箱输入行标签及占位符布局修复，控件完整可见；应用 #7406。"
     },
     {
       "path": "auth/login/login-forgot-password-sms/ios/iphone16-ios18.5/zh-Hans/page/default.png",
@@ -323,11 +431,35 @@
     },
     {
       "path": "auth/login/login-phone/ios/iphone16-ios18.5/zh-Hans/page/default.png",
-      "sha256": "b939f50817989c2552d6ad555b4ce48219de96f00e83361d0335afaa60151cbc"
+      "sha256": "f038f52a6949979abd73ba28f4bccd2f6fc67b2a10f687cef2589d2bcac9ac22",
+      "source": {
+        "sourceRun": 50569265061,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569265061",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569265061-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：手机号登录表单与红色 Staging 提示正常本地化、布局完整；应用 #7317、#7371。"
     },
     {
       "path": "auth/login/login-pick-country-code/ios/iphone16-ios18.5/zh-Hans/page/default.png",
-      "sha256": "b2cd986dcc2d04f5c36e237eb379b8399080f8453d8f4f22441c645020443197"
+      "sha256": "ef3d9a48fcea10230bfe2aa2e995341cbec8379990a5f2a9062eb356c708cb08",
+      "source": {
+        "sourceRun": 50569265061,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569265061",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569265061-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：国家地区索引按实际语言重新分组及排序，热门地区、国家名和区号保持；应用 #7413。"
     },
     {
       "path": "auth/login/login-user-agreement/ios/iphone16-ios18.5/zh-Hans/page/default.png",
@@ -351,11 +483,35 @@
     },
     {
       "path": "auth/login/login-username/ios/iphone16-ios18.5/zh-Hans/page/default.png",
-      "sha256": "e55da4a4fa8fbc0ed341deb7d3e7198d551b8bb2f0bbc444a94ad83892e72585"
+      "sha256": "ab4379a76ef32468ae78de6f9b33859f855152a00a7f72f5334cb747348d048d",
+      "source": {
+        "sourceRun": 50569265061,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569265061",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569265061-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：用户名格式提示与实际6–29位字母数字句点规则一致，表单完整；应用 #7333、#7359。"
     },
     {
       "path": "auth/login/login/ios/iphone16-ios18.5/zh-Hans/page/default.png",
-      "sha256": "8491cc6f37cdf544777863f96251dc8312e96061861add72cd19a1fe26b7d8bf"
+      "sha256": "986820e821d2e5abf8f98807952538ab8d931340c6ee9c566860f72e1309723f",
+      "source": {
+        "sourceRun": 50569265061,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569265061",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569265061-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：登录方式及 Staging 提示正确本地化，功能入口完整；应用 #7317、#7371。"
     },
     {
       "path": "hall/search/search-sign-in-prompt/ios/iphone16-ios18.5/zh-Hans/page/default.png",
@@ -395,7 +551,19 @@
     },
     {
       "path": "auth/login/login-forgot-password-email/ios/iphone16-ios18.5/zh-Hant/page/default.png",
-      "sha256": "ab74404e732b117732c709f772e9d6a15c1cc6a3dba558e972ebefb792aea48c"
+      "sha256": "f14763ad46de920595502f2c6b5eeda0b5be4c9127b5ddd4e5d2e36062bab426",
+      "source": {
+        "sourceRun": 50569269221,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569269221",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569269221-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：邮箱输入行标签及占位符布局修复，控件完整可见；应用 #7406。"
     },
     {
       "path": "auth/login/login-forgot-password-sms/ios/iphone16-ios18.5/zh-Hant/page/default.png",
@@ -415,11 +583,35 @@
     },
     {
       "path": "auth/login/login-phone/ios/iphone16-ios18.5/zh-Hant/page/default.png",
-      "sha256": "e7c166eaada18953d216e148bddb2d04e7a06a40eda1642e11357b35f2b98e0a"
+      "sha256": "c43806c639322e8e30663a58fe23ca5fee8728010485b3f924f0a465caa7c930",
+      "source": {
+        "sourceRun": 50569269221,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569269221",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569269221-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：手机号登录表单与红色 Staging 提示正常本地化、布局完整；应用 #7317、#7371。"
     },
     {
       "path": "auth/login/login-pick-country-code/ios/iphone16-ios18.5/zh-Hant/page/default.png",
-      "sha256": "2741e58da0a2c5e6dadd900999174b9d0f69c39cfec3c692eb750002126cf20e"
+      "sha256": "f1f4055aeb2b7164933b9d398519ba4a06544b862c05cd516de502ed24b51120",
+      "source": {
+        "sourceRun": 50569269221,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569269221",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569269221-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：国家地区索引按实际语言重新分组及排序，热门地区、国家名和区号保持；应用 #7413。"
     },
     {
       "path": "auth/login/login-user-agreement/ios/iphone16-ios18.5/zh-Hant/page/default.png",
@@ -443,11 +635,35 @@
     },
     {
       "path": "auth/login/login-username/ios/iphone16-ios18.5/zh-Hant/page/default.png",
-      "sha256": "f3169a677d957258c1493e06646cd1dd6fe6d7c510735dd7b7af3515ab607cc8"
+      "sha256": "6b66037d073c8a80bb4b27f7a4ec6a78dc4446571f24d4a701ec78ed8552d878",
+      "source": {
+        "sourceRun": 50569269221,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569269221",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569269221-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：用户名格式提示与实际6–29位字母数字句点规则一致，表单完整；应用 #7333、#7359。"
     },
     {
       "path": "auth/login/login/ios/iphone16-ios18.5/zh-Hant/page/default.png",
-      "sha256": "c3cf3e3cdbe6946f8e3255aba5ddef496d770a07b2ebd730231bc348f523b834"
+      "sha256": "7637f07808a42672dcfc6ce201b371f0b2acd27e63e79fbdedc196aa8eee1cea",
+      "source": {
+        "sourceRun": 50569269221,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569269221",
+        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceArtifacts": [
+          "ios-business-app-50569269221-1"
+        ],
+        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
+        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
+        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+      },
+      "review": "逐图核对真实 iOS reference 新旧对照：登录方式及 Staging 提示正确本地化，功能入口完整；应用 #7317、#7371。"
     },
     {
       "path": "hall/search/search-sign-in-prompt/ios/iphone16-ios18.5/zh-Hant/page/default.png",
