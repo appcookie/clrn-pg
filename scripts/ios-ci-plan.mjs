@@ -33,7 +33,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const matrix = JSON.parse(process.env.IOS_CI_MATRIX);
   const accounts = matrix.include.some(entry => entry.account)
     ? availableCiAccounts(process.env.CLRN_IOS_CI_TEST_ACCOUNTS) : [];
-  const bundled = bundleIosMatrix(matrix, process.env.GITHUB_RUN_ID, accounts,
+  const diagnosticAccount = process.env.IOS_DIAGNOSTIC_ACCOUNT;
+  if (diagnosticAccount && (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
+    || matrix.include.length !== 1 || matrix.include[0].shard !== 'settings-help' || !accounts.includes(diagnosticAccount))) {
+    throw new Error('同账号历史客服诊断仅允许已配置的手动 settings-help 专项');
+  }
+  const chosenAccounts = diagnosticAccount ? [diagnosticAccount] : accounts;
+  const bundled = bundleIosMatrix(matrix, process.env.GITHUB_RUN_ID, chosenAccounts,
     process.env.IOS_INCLUDE_STAGING === 'true' && matrix.include.length > 0);
   appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(bundled)}\nrun_native=${bundled.include.length > 0}\n`);
 }

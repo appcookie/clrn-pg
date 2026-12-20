@@ -25,19 +25,19 @@ register('SETTINGS-002', 0, 'signed-in', async ui => {
 register('SETTINGS-004', 0, 'signed-in', async ui => {
   await ui.tap('settings-tab');
   const info = test.info();
-  await recordXCTestVideo(ui.device, 'contact-us-without-userreport', async () => {
+  await recordXCTestVideo(ui.device, 'contact-us-before-userreport-removal', async () => {
     await ui.tap('contact-us');
     await ui.visible('online-service-button');
     await ui.visible('faq-button');
-    await ui.absent('feedback-button');
-    await info.attach('contact-us-without-userreport', { body: await ui.device.nativeScreenshot(), contentType: 'image/png' });
+    await ui.visible('feedback-button');
+    await info.attach('contact-us-before-userreport-removal', { body: await ui.device.nativeScreenshot(), contentType: 'image/png' });
     await ui.tap('faq-button');
     await ui.visible('faq-screen'); await ui.visible('faq-item-share_laiwan'); await ui.tap('faq-item-share_laiwan');
     await ui.visible('faq-detail-scroll-view'); await ui.visible('faq-detail-image'); await ui.back(); await ui.visible('faq-item-share_laiwan');
-    await ui.back(); await ui.visible('online-service-button'); await ui.absent('feedback-button');
+    await ui.back(); await ui.visible('online-service-button'); await ui.visible('feedback-button');
     await ui.openOnlineSupport(); await ui.back();
-    await ui.visible('online-service-button'); await ui.absent('feedback-button');
-  }, info, info.outputPath('contact-us-without-userreport.mp4'), 1000, 30);
+    await ui.visible('online-service-button'); await ui.visible('feedback-button');
+  }, info, info.outputPath('contact-us-before-userreport-removal.mp4'), 1000, 30);
   await ui.back();
   // iOS sharing section has Share/OfficialSite, unlike Web and self-host Android.
   await ui.tap('share-app'); await ui.visible('content-image-background'); await ui.back();

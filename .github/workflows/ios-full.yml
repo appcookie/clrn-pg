@@ -110,6 +110,7 @@ jobs:
         env:
           IOS_CI_MATRIX: ${{ steps.select.outputs.matrix }}
           IOS_INCLUDE_STAGING: ${{ github.event_name != 'workflow_dispatch' }}
+          IOS_DIAGNOSTIC_ACCOUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.group == 'functional' && inputs.functional_case == 'settings-help' && 'clrnciios001' || '' }}
           CLRN_IOS_CI_TEST_ACCOUNTS: ${{ secrets.CLRN_IOS_CI_TEST_ACCOUNTS }}
         run: node scripts/ios-ci-plan.mjs
   # Preserve existing required check contexts; expensive checks run only in plan.
