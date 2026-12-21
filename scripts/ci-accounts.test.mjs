@@ -79,7 +79,7 @@ test('手动定向功能验证只调度一个用例，PR 事件不能缩减功�
     assert.equal(run({ CI_FUNCTIONAL_CASE: 'settings-help' }).status, 0);
     const chosen = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
     assert.equal(chosen.include.length, 1);
-    assert.equal(chosen.include[0].filter, 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$');
+    assert.equal(chosen.include[0].filter, 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$|FRESHCHAT-DIRECT$');
     assert.equal(chosen.include[0].playwrightShard, '');
     assert.notEqual(run({ CI_FUNCTIONAL_CASE: 'settings-help', GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
     const visual = { CI_FUNCTIONAL_CASE: 'all', CI_IOS_GROUP: 'wallet-help', CI_IOS_LOCALE: 'all', CI_VISUAL_CASE: 'contact-us' };

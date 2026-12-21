@@ -1,6 +1,8 @@
 /** 个人资料/账号安全/帮助；取消编辑必须保留数据，不发送验证码或支付。 */
 import { expect } from '@playwright/test';
-import { register } from './shared/register';
+import { register, nativeTest } from './shared/register';
+import { captureFreshchat, freshchatDiagnosticsEnabled, type FreshchatSnapshot } from './shared/freshchat-diagnostics';
+import { setTimeout as delay } from 'node:timers/promises';
 import { test } from '../fixtures';
 import { recordXCTestVideo } from '../xctest-video';
 register('SETTINGS-001', 0, 'signed-in', async ui => {
@@ -22,6 +24,33 @@ register('SETTINGS-002', 0, 'signed-in', async ui => {
   await ui.tap('account-security-item-3'); await ui.hasText('explanation-text',/recover|clear|retrieve|清空|找回/i); await ui.visible('all-clubs-and-rooms-text');
   await ui.tap('cancel-button'); await ui.visible('account-security-items-list');
 });
+async function openSupportWithDiagnostics(ui: import('./shared/case').NativeCase, stage: string) {
+  const info = test.info();
+  const before = await captureFreshchat(ui, info, `${stage}-before`);
+  let after: FreshchatSnapshot = { schemaVersion: 1, status: 'unavailable' };
+  try {
+    await ui.openOnlineSupport();
+    await delay(10_000);
+    await ui.back();
+    await ui.visible('online-service-button');
+  } finally {
+    after = await captureFreshchat(ui, info, `${stage}-after`);
+  }
+  expect(before.status, 'opening diagnostic snapshot').toBe('ready');
+  expect(after.status, 'returned diagnostic snapshot').toBe('ready');
+  expect(after.counters?.showEntered ?? -1).toBeGreaterThan(before.counters?.showEntered ?? 0);
+  expect(after.presentation?.after10s).not.toBeNull();
+  expect(after.presentation?.after10s).toBeDefined();
+}
+if (freshchatDiagnosticsEnabled()) nativeTest('functional', 'FRESHCHAT-DIRECT', 'signed-in', async ui => {
+  await ui.tap('settings-tab');
+  const info = test.info();
+  await recordXCTestVideo(ui.device, 'freshchat-direct', async () => {
+    await ui.tap('contact-us');
+    await ui.visible('online-service-button');
+    await openSupportWithDiagnostics(ui, 'direct');
+  }, info, info.outputPath('freshchat-direct.mp4'), 1000, 30);
+}, 'laiwan_react_native#7426');
 register('SETTINGS-004', 0, 'signed-in', async ui => {
   await ui.tap('settings-tab');
   const info = test.info();
@@ -35,7 +64,8 @@ register('SETTINGS-004', 0, 'signed-in', async ui => {
     await ui.visible('faq-screen'); await ui.visible('faq-item-share_laiwan'); await ui.tap('faq-item-share_laiwan');
     await ui.visible('faq-detail-scroll-view'); await ui.visible('faq-detail-image'); await ui.back(); await ui.visible('faq-item-share_laiwan');
     await ui.back(); await ui.visible('online-service-button'); await ui.absent('feedback-button');
-    await ui.openOnlineSupport(); await ui.back();
+    if (freshchatDiagnosticsEnabled()) await openSupportWithDiagnostics(ui, 'faq-return');
+    else { await ui.openOnlineSupport(); await ui.back(); }
     await ui.visible('online-service-button'); await ui.absent('feedback-button');
   }, info, info.outputPath('contact-us-without-userreport.mp4'), 1000, 30);
   await ui.back();
