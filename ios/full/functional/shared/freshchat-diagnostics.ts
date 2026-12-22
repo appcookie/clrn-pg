@@ -29,16 +29,60 @@ function sample(value: unknown) {
   for (const key of counts) result[key] = counter(source[key]);
   return result;
 }
+const domains = ['mobile-default', 'mobile-au', 'mobile-eu', 'mobile-eun', 'mobile-in', 'mobile-me', 'mobile-us2',
+  'missing', 'unavailable', 'other'] as const;
+const tokens = ['TOKEN_VALID', 'TOKEN_INVALID', 'TOKEN_EXPIRED', 'TOKEN_NOT_SET', 'TOKEN_NOT_PROCESSED', 'unavailable', 'other'] as const;
+const statusCategories: Readonly<Record<number, string>> = { 0: 'errSecSuccess', [-50]: 'errSecParam',
+  [-25293]: 'errSecAuthFailed', [-25299]: 'errSecDuplicateItem', [-25300]: 'errSecItemNotFound',
+  [-25308]: 'errSecInteractionNotAllowed', [-34018]: 'errSecMissingEntitlement' };
+const keychainPhases = ['add', 'read', 'delete', 'cleanup'] as const;
+const readinessEvents = ['screenEvents', 'channelEvents', 'conversationEvents', 'tokenEvents'] as const;
+
+function nullableBoolean(value: unknown): boolean | null {
+  if (value === null || typeof value === 'boolean') return value;
+  throw new Error('invalid nullable boolean');
+}
+function statusCode(value: unknown): number | null {
+  if (value === null) return value;
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < -2147483648 || value > 2147483647) throw new Error('invalid status');
+  return value;
+}
+function knownCategory(value: unknown, allowed: readonly string[]): string {
+  if (typeof value !== 'string' || !allowed.includes(value)) throw new Error('invalid category');
+  return value;
+}
+function keychainProbe(value: unknown) {
+  const source = record(value);
+  const probe: Record<string, string | number | boolean | null> = { contentMatches: nullableBoolean(source.contentMatches) };
+  for (const phase of keychainPhases) {
+    const status = statusCode(source[`${phase}Status`]);
+    const category = status === null ? 'not-executed' : (statusCategories[status] ?? 'other');
+    if (source[`${phase}Category`] !== category) throw new Error('inconsistent status category');
+    probe[`${phase}Status`] = status;
+    probe[`${phase}Category`] = category;
+  }
+  return probe;
+}
+function readiness(value: unknown) {
+  if (value === null) return null;
+  const source = record(value);
+  return { keychain: keychainProbe(source.keychain), domainCategory: knownCategory(source.domainCategory, domains),
+    tokenStatus: knownCategory(source.tokenStatus, tokens), userObjectPresent: nullableBoolean(source.userObjectPresent),
+    ...Object.fromEntries(readinessEvents.map(key => [key, counter(source[key])])) };
+}
+
 export function safeSnapshot(text: string) {
   const source = record(JSON.parse(text));
-  if (source.schemaVersion !== 1 || !['ready', 'unavailable', 'pending'].includes(String(source.status))) {
+  if (!(source.schemaVersion === 1 || source.schemaVersion === 2) || !['ready', 'unavailable', 'pending'].includes(String(source.status))) {
     throw new Error('invalid diagnostic version or status');
   }
   const status = source.status as 'ready' | 'unavailable' | 'pending';
-  if (status !== 'ready') return { schemaVersion: 1, status };
+  const schemaVersion = source.schemaVersion === 2 ? 2 : 1;
+  if (status !== 'ready') return { schemaVersion, status };
   const countSource = record(source.counters);
   const sampleSource = record(source.presentation);
-  return { schemaVersion: 1, status,
+  return { schemaVersion, status,
+    ...(schemaVersion === 2 ? { readiness: readiness(source.readiness) } : {}),
     counters: Object.fromEntries(counters.map(key => [key, counter(countSource[key])])),
     presentation: Object.fromEntries(sampleNames.map(key => [key, sample(sampleSource[key])])) };
 }

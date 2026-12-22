@@ -21,8 +21,24 @@ test('only the fixed diagnostic schema survives unexpected AX fields', () => {
 
 test('unexpected values and versions are rejected; disabled status retains no extra data', () => {
   assert.throws(() => safeSnapshot('unstructured AX text'));
-  assert.throws(() => safeSnapshot(JSON.stringify({ ...snapshot, schemaVersion: 2 })));
+  assert.throws(() => safeSnapshot(JSON.stringify({ ...snapshot, schemaVersion: 3 })));
   assert.throws(() => safeSnapshot(JSON.stringify({ ...snapshot, counters: { ...snapshot.counters, showEntered: 'arbitrary data' } })));
   assert.deepEqual(safeSnapshot(JSON.stringify({ schemaVersion: 1, status: 'unavailable', arbitrary: 'data' })),
     { schemaVersion: 1, status: 'unavailable' });
+});
+
+const readiness = { keychain: { addStatus: 0, addCategory: 'errSecSuccess', readStatus: -25300,
+  readCategory: 'errSecItemNotFound', contentMatches: false, deleteStatus: null, deleteCategory: 'not-executed',
+  cleanupStatus: -34018, cleanupCategory: 'errSecMissingEntitlement' }, domainCategory: 'mobile-us2',
+  tokenStatus: 'TOKEN_NOT_SET', userObjectPresent: null, screenEvents: 0, channelEvents: 1, conversationEvents: 0, tokenEvents: 2 };
+
+test('schema2 retains only fixed readiness observations and rejects misleading statuses', () => {
+  const value = { ...snapshot, schemaVersion: 2, readiness };
+  const supplied = structuredClone(value);
+  supplied.readiness.unknown = 'arbitrary data';
+  supplied.readiness.keychain.unknown = 'arbitrary data';
+  assert.deepEqual(safeSnapshot(JSON.stringify(supplied)), value);
+  assert.throws(() => safeSnapshot(JSON.stringify({ ...value, readiness: { ...readiness, tokenStatus: 'arbitrary data' } })));
+  assert.throws(() => safeSnapshot(JSON.stringify({ ...value, readiness: { ...readiness, keychain: { ...readiness.keychain, addCategory: 'other' } } })));
+  assert.deepEqual(safeSnapshot(JSON.stringify({ ...value, readiness: null })), { ...value, readiness: null });
 });

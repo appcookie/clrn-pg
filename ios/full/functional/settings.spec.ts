@@ -38,6 +38,7 @@ async function openSupportWithDiagnostics(ui: import('./shared/case').NativeCase
   }
   expect(before.status, 'opening diagnostic snapshot').toBe('ready');
   expect(after.status, 'returned diagnostic snapshot').toBe('ready');
+  if (before.status !== 'ready' || after.status !== 'ready') throw new Error('diagnostic snapshot unavailable');
   expect(after.counters?.showEntered ?? -1).toBeGreaterThan(before.counters?.showEntered ?? 0);
   expect(after.presentation?.after10s).not.toBeNull();
   expect(after.presentation?.after10s).toBeDefined();
