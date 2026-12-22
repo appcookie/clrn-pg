@@ -71,7 +71,7 @@ v12 数组、v13 字典、所有节点健康响应及 CORS 预检完整透传；
 
 普通功能组的 54 例使用 Playwright 原生分片分成 5 个任务（11 / 11 / 11 / 11 / 10 例），在 App runner 中复用该 job 持有的账号。仅该组开启按测试分片，每个任务仍以一个执行进程顺序运行；多账号用例按需创建额外的独立模拟器。每个业务 job 全程持有单个账号锁，各登录分组执行前重新准备账号；账号较少时，共享账号的 job 排队。创建、交互和弱网组保持原有独立测试进程。
 
-游客组不需要凭据。登录组需要仓库 Secret `CLRN_IOS_CI_TEST_ACCOUNTS`（至少一个独立 iOS 测试账号），以及余额准备/创建数据所需的 `TESTING_API_TOKEN`。账号池格式为 `{"accounts":[{"username":"clrnciios001","password":"实际密码","status":"ready"}]}`；只配置确实已创建的账号，禁止借用 Web/Android 并发占用的账号。账号级排队锁保证同一账号不会被多个 job 同时使用。
+游客组不需要凭据。登录组需要仓库 Secret `CLRN_IOS_CI_TEST_ACCOUNTS`（至少一个独立 iOS 测试账号），以及余额准备/创建数据所需的仓库 Secret `STAGING_TESTING_API_TOKEN`（工作流映射为运行时变量 `TESTING_API_TOKEN`）。账号池格式为 `{"accounts":[{"username":"clrnciios001","password":"实际密码","status":"ready"}]}`；只配置确实已创建的账号，禁止借用 Web/Android 并发占用的账号。账号级排队锁保证同一账号不会被多个 job 同时使用。
 
 PR 和 master push 默认以 `compare` 运行三语言游客静态截图，以及 `ios/full/animation-gate-cases.json` 中未列入 [隔离清单](ios/full/quarantined/README.md)的 20 个英文录屏分片。牌局分片继续比较页面静态截图；每个运行中的录屏分片必须执行指定用例并产出有效 MP4。CI 产物里的 `index.html` 可直接播放。隔离的 5 组不会在 PR 中运行，CI 摘要会逐项列出，不能视为通过。动画帧数、相位、轨迹、循环变化与素材播放效果均不在当前 PR 的自动门禁中，后续方案和全部 25 组范围见 [React Native #7056](https://github.com/kevinanew/laiwan_react_native/issues/7056)。汇总检查名为 `iOS screenshot and video gate`，任一应运行分片失败、取消或未运行都会失败。
 
