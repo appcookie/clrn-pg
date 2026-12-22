@@ -13,7 +13,7 @@ const requestedFunctionalCase = process.env.CI_FUNCTIONAL_CASE || 'all';
 if (requestedFunctionalCase !== 'all') {
   const selections = {
     'club-search-results': { filter: 'CLUB-007/1 俱乐部搜索命中固定结果并显示原生卡片$', label: '俱乐部搜索命中结果' },
-    'settings-help': { filter: 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$|FRESHCHAT-DIRECT$', label: '联系客服与下载帮助' },
+    'settings-help': { filter: 'FRESHCHAT-DIRECT$', label: '联系客服与下载帮助' },
   };
   if (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || group !== 'functional'
     || !Object.hasOwn(selections, requestedFunctionalCase) || matrix.include.length !== 5) {
