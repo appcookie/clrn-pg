@@ -80,7 +80,7 @@ jobs:
           CI_FUNCTIONAL_CASE: ${{ inputs.functional_case || 'all' }}
           CI_VISUAL_CASE: ${{ inputs.visual_case || 'all' }}
           CLRN_IOS_CI_TEST_ACCOUNTS: ${{ secrets.CLRN_IOS_CI_TEST_ACCOUNTS }}
-          TESTING_API_TOKEN: ${{ secrets.TESTING_API_TOKEN }}
+          TESTING_API_TOKEN: ${{ secrets.STAGING_TESTING_API_TOKEN }}
         run: |
           if [ -z "$CI_IOS_GROUP" ]; then
             export CI_IOS_GROUP=pr
@@ -177,7 +177,7 @@ jobs:
         id: native_test
         env:
           CLRN_IOS_CI_TEST_ACCOUNTS: ${{ secrets.CLRN_IOS_CI_TEST_ACCOUNTS }}
-          TESTING_API_TOKEN: ${{ secrets.TESTING_API_TOKEN }}
+          TESTING_API_TOKEN: ${{ secrets.STAGING_TESTING_API_TOKEN }}
         run: node scripts/run-ios-business.mjs
       - name: 恢复 runner 代理设置
         if: always()
