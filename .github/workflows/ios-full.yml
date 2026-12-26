@@ -25,7 +25,7 @@ on:
         description: 手动功能组定向用例；PR 门禁仍执行原有完整范围
         type: choice
         default: all
-        options: [all, club-search-results, settings-help]
+        options: [all, club-search-results, settings-help, buy-in-message-retry]
       visual_case:
         description: 手动 wallet-help 或 guest 定向页面；PR 门禁仍执行原有完整范围
         type: choice
