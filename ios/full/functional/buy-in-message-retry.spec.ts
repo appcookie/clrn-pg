@@ -8,6 +8,8 @@ const fullError = 'buy-in-load-error-full';
 const compactError = 'buy-in-load-error-compact';
 const emptyText = 'empty-page-text';
 const processedApplicant = '带入验收玩家';
+// 429 是临时请求失败；BaseApi 会自动重发 5xx，无法单独验证用户手动点击。
+const retryableStatus = 429;
 const mockFailure = { ok: false, error: 'buy_in_unavailable' };
 
 const processedPage = {
@@ -59,12 +61,12 @@ async function verifyPendingRetry(ui: NativeCase): Promise<void> {
   // 消息页另有未处理列表预读取，先以合约一致的空列表完成该请求。
   await mockRequest(ui, 'pending', 200, { ok: true, result: { applications: [], next_page: null } },
     () => ui.tap('message-tab'));
-  await mockRequest(ui, 'pending', 503, mockFailure, () => ui.tap('message-notification-item-buy-in'));
+  await mockRequest(ui, 'pending', retryableStatus, mockFailure, () => ui.tap('message-notification-item-buy-in'));
   await ui.visible('game-buy-in-application-list-screen');
   await ui.visible(fullError);
   await ui.absent(emptyText);
 
-  await mockRequest(ui, 'pending', 503, mockFailure, () => ui.tap(retryButton));
+  await mockRequest(ui, 'pending', retryableStatus, mockFailure, () => ui.tap(retryButton));
   await ui.visible(fullError);
   await ui.enabled(retryButton, true);
 
@@ -81,13 +83,13 @@ async function verifyPendingRetry(ui: NativeCase): Promise<void> {
 /** 已处理列表先恢复成有数据状态，再验证刷新失败保留原记录并可重试。 */
 async function verifyProcessedRefresh(ui: NativeCase): Promise<void> {
   const applicant = { res: 'applicant-nickname-text', text: processedApplicant };
-  await mockRequest(ui, 'processed', 503, mockFailure, () => ui.tap('buy-in-processed-tab'));
+  await mockRequest(ui, 'processed', retryableStatus, mockFailure, () => ui.tap('buy-in-processed-tab'));
   await ui.visible(fullError);
   await mockRequest(ui, 'processed', 200, processedPage, () => ui.tap(retryButton));
   await ui.absent(fullError);
   await ui.visible(applicant);
 
-  await mockRequest(ui, 'processed', 503, mockFailure, () => ui.scroll('up'));
+  await mockRequest(ui, 'processed', retryableStatus, mockFailure, () => ui.scroll('up'));
   await ui.visible(compactError);
   await ui.visible(applicant);
   await mockRequest(ui, 'processed', 200, processedPage, () => ui.tap(retryButton));
