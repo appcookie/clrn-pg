@@ -183,19 +183,19 @@
     },
     {
       "path": "auth/login/login/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "4e52bbabfb4b0e4b539abdae2c831a7da299baddcfdf026da6b99b3a962515ae",
+      "sha256": "6728eafea3a5bceba14b861b95a5ae60683f7244229a9318172b52fb33500f49",
       "source": {
-        "sourceRun": 50569260833,
-        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
-        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceRun": 52338729834,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/52338729834",
+        "sourceWorkflowHead": "eb3935b37d46ca0eae15849bd8b62ab921f42737",
         "sourceArtifacts": [
-          "ios-business-app-50569260833-1"
+          "ios-business-app-52338729834-2"
         ],
-        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
-        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
-        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+        "releaseTag": "ios-staging-465-1-6c2c0d69856f",
+        "applicationCommit": "6c2c0d69856ff0a5063703d4eef194d1ed02311b",
+        "packageSha256": "e0e7731135271c984ca713a4c73c6c6f98fef46dde10a2a139d582a56d351d35"
       },
-      "review": "逐图核对真实 iOS reference 新旧对照：登录方式及 Staging 提示正确本地化，功能入口完整；应用 #7317、#7371。"
+      "review": "逐图核对真实 iOS 参考画面。手机号入口白底紫边，用户名或邮箱入口为紫底并显示推荐角标，原游客入口完整。关联应用 #7605。"
     },
     {
       "path": "hall/search/search-sign-in-prompt/ios/iphone16-ios18.5/en/page/default.png",
@@ -263,19 +263,19 @@
     },
     {
       "path": "auth/login/smoke-login-welcome/ios/iphone16-ios18.5/en/page/default.png",
-      "sha256": "4e52bbabfb4b0e4b539abdae2c831a7da299baddcfdf026da6b99b3a962515ae",
+      "sha256": "6728eafea3a5bceba14b861b95a5ae60683f7244229a9318172b52fb33500f49",
       "source": {
-        "sourceRun": 50569260833,
-        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569260833",
-        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceRun": 52338729834,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/52338729834",
+        "sourceWorkflowHead": "eb3935b37d46ca0eae15849bd8b62ab921f42737",
         "sourceArtifacts": [
-          "ios-business-app-50569260833-1"
+          "ios-business-app-52338729834-2"
         ],
-        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
-        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
-        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+        "releaseTag": "ios-staging-465-1-6c2c0d69856f",
+        "applicationCommit": "6c2c0d69856ff0a5063703d4eef194d1ed02311b",
+        "packageSha256": "e0e7731135271c984ca713a4c73c6c6f98fef46dde10a2a139d582a56d351d35"
       },
-      "review": "逐图核对真实 iOS reference 新旧对照：英文登录冒烟提示与共享页面一致，Staging 正确本地化；应用 #7317、#7371。"
+      "review": "逐图核对真实 iOS 参考画面。手机号入口白底紫边，用户名或邮箱入口为紫底并显示推荐角标，原游客入口完整。关联应用 #7605。"
     },
     {
       "path": "launch/launch/native-launch-and-staging-notice/ios/iphone16-ios18.5/en/animation/end.png",
@@ -499,19 +499,19 @@
     },
     {
       "path": "auth/login/login/ios/iphone16-ios18.5/zh-Hans/page/default.png",
-      "sha256": "986820e821d2e5abf8f98807952538ab8d931340c6ee9c566860f72e1309723f",
+      "sha256": "4c76f9669982d87f8d81c596c7c6e66bdc0400a6d9c8187852a3e10d75dcca2d",
       "source": {
-        "sourceRun": 50569265061,
-        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569265061",
-        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceRun": 52338729834,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/52338729834",
+        "sourceWorkflowHead": "eb3935b37d46ca0eae15849bd8b62ab921f42737",
         "sourceArtifacts": [
-          "ios-business-app-50569265061-1"
+          "ios-business-app-52338729834-2"
         ],
-        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
-        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
-        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+        "releaseTag": "ios-staging-465-1-6c2c0d69856f",
+        "applicationCommit": "6c2c0d69856ff0a5063703d4eef194d1ed02311b",
+        "packageSha256": "e0e7731135271c984ca713a4c73c6c6f98fef46dde10a2a139d582a56d351d35"
       },
-      "review": "逐图核对真实 iOS reference 新旧对照：登录方式及 Staging 提示正确本地化，功能入口完整；应用 #7317、#7371。"
+      "review": "逐图核对真实 iOS 参考画面。手机号入口白底紫边，用户名或邮箱入口为紫底并显示推荐角标，原游客入口完整。关联应用 #7605。"
     },
     {
       "path": "hall/search/search-sign-in-prompt/ios/iphone16-ios18.5/zh-Hans/page/default.png",
@@ -651,19 +651,19 @@
     },
     {
       "path": "auth/login/login/ios/iphone16-ios18.5/zh-Hant/page/default.png",
-      "sha256": "7637f07808a42672dcfc6ce201b371f0b2acd27e63e79fbdedc196aa8eee1cea",
+      "sha256": "c0694dacb9f1386f180d3fff99691e929e2cf9242c4ec9c3b04e2d1077facb38",
       "source": {
-        "sourceRun": 50569269221,
-        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/50569269221",
-        "sourceWorkflowHead": "58f2b6f33747fe8407ab9ea48a30e99c7e1a7b27",
+        "sourceRun": 52338729834,
+        "sourceUrl": "https://github.com/appcookie/clrn-pg/actions/runs/52338729834",
+        "sourceWorkflowHead": "eb3935b37d46ca0eae15849bd8b62ab921f42737",
         "sourceArtifacts": [
-          "ios-business-app-50569269221-1"
+          "ios-business-app-52338729834-2"
         ],
-        "releaseTag": "ios-staging-302-1-f9871f1d6a7b",
-        "applicationCommit": "f9871f1d6a7bfacc7172d258c6c32e6ca905f767",
-        "packageSha256": "96cf9a40cd65b1d9f9b96fbf69a294cb14d9ed0fa703b815b62712ea4f3aade0"
+        "releaseTag": "ios-staging-465-1-6c2c0d69856f",
+        "applicationCommit": "6c2c0d69856ff0a5063703d4eef194d1ed02311b",
+        "packageSha256": "e0e7731135271c984ca713a4c73c6c6f98fef46dde10a2a139d582a56d351d35"
       },
-      "review": "逐图核对真实 iOS reference 新旧对照：登录方式及 Staging 提示正确本地化，功能入口完整；应用 #7317、#7371。"
+      "review": "逐图核对真实 iOS 参考画面。手机号入口白底紫边，用户名或邮箱入口为紫底并显示推荐角标，原游客入口完整。关联应用 #7605。"
     },
     {
       "path": "hall/search/search-sign-in-prompt/ios/iphone16-ios18.5/zh-Hant/page/default.png",
