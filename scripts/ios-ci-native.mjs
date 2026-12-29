@@ -6,9 +6,10 @@ import { selectScenarios } from '../ios/scenarios.mjs';
 import { applicationId } from '../ios/release.mjs';
 import { restoreSystemProxy, assertHostedRunner } from '../ios/full/system-proxy.mjs';
 import { reportSpecs } from '../ios/full/guest-screenshot-contract.mjs';
-import { renderJobFailure } from '../ios/full/ci-failure-summary.mjs';
+import { ciAccountCredentials } from './ci-accounts.mjs';
 import { groupKey } from './ios-ci-plan.mjs';
 import { runCiCommand } from './ios-ci-command.mjs';
+import { publicBusinessResult, publicFailureSummary } from './ios-ci-public.mjs';
 
 const workingOutputs = ['full-results', 'full-report', 'results', 'current-screenshots', 'video-evidence'];
 const credentialKeys = ['E2E_TEST_USERNAME', 'E2E_TEST_PASSWORD', 'E2E_CREATION_USERNAME',
@@ -62,6 +63,11 @@ export function nativeHooks(plan, base, signal) {
   if (plan.account !== base.CLRN_IOS_ACCOUNT_LOCK) throw new Error('账号与 job 独占锁不一致');
   const root = resolve('ios/artifacts/business', plan.business);
   mkdirSync(root, { recursive: true });
+  const publicRoot = resolve('ios/artifacts/public-business', plan.business);
+  mkdirSync(publicRoot, { recursive: true });
+  let applicationCommit;
+  const buildCommit = readJson('ios/artifacts/release/build-info.json').applicationCommit;
+  if (typeof buildCommit === 'string' && /^[a-f0-9]{40}$/.test(buildCommit)) applicationCommit = buildCommit;
   let env;
   const run = (command, args, cancellable = true) => runCiCommand(command, args, env, cancellable ? signal : undefined);
   const node = (script, args = []) => run(process.execPath, [script, ...args]);
@@ -74,6 +80,10 @@ export function nativeHooks(plan, base, signal) {
       restoreSystemProxy(base);
       resetSimulator(base.IOS_SIMULATOR_UDID);
       if (!group.account) return;
+      const { username, password } = ciAccountCredentials(base.CLRN_IOS_CI_TEST_ACCOUNTS, group.account);
+      for (const input of [username, password]) {
+        console.log(`::add-mask::${input.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`);
+      }
       // configure-ci-account writes to a private per-process env file, never to
       // GITHUB_ENV: subsequent guest/Staging processes must not inherit a login.
       const file = join(base.RUNNER_TEMP, 'clrn-group-credentials');
@@ -108,14 +118,10 @@ export function nativeHooks(plan, base, signal) {
     async save(results) {
       writeFileSync(join(root, 'results.json'), JSON.stringify({ plan, results, applicationId,
         run: base.GITHUB_RUN_ID, attempt: base.GITHUB_RUN_ATTEMPT }, null, 2));
-      const summaries = results.filter(result => result.status === 'failed').map(result => {
-        const reportFile = join(root, groupKey(result.group), 'full-results/report.json');
-        return renderJobFailure({ label: result.group.label,
-          report: optionalReport(reportFile),
-          testStep: result.errors.map(error => error.phase).join(', '),
-          runUrl: `${base.GITHUB_SERVER_URL}/${base.GITHUB_REPOSITORY}/actions/runs/${base.GITHUB_RUN_ID}` });
-      });
-      writeFileSync(join(root, 'summary.md'), summaries.join('\n'));
+      const report = publicBusinessResult({ plan, results, applicationCommit,
+        run: base.GITHUB_RUN_ID, attempt: base.GITHUB_RUN_ATTEMPT });
+      writeFileSync(join(publicRoot, 'results.json'), JSON.stringify(report, null, 2));
+      writeFileSync(join(publicRoot, 'summary.md'), publicFailureSummary(report.results));
     },
   };
 }
@@ -148,15 +154,11 @@ export async function archiveGroupArtifacts(group, { root, env, artifactRoot, sn
   }
 }
 
-function optionalReport(file) {
-  try { return readJson(file); } catch { return null; }
-}
-
 function readJson(file) { return JSON.parse(readFileSync(file, 'utf8')); }
 
 export function writeBusinessSummary(plan, results) {
   const rows = results.map(result => `| ${groupKey(result.group)} | ${result.status} | ${Math.round((result.testMs || 0) / 1000)} |`);
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     `### ${plan.label} 分组结果\n\n| 分组 | 状态 | 测试秒数 |\n| --- | --- | --- |\n${rows.join('\n')}\n\n`
-    + '业务产物中各分组的 current-screenshots/index.html、video-evidence/index.html 可直接浏览；results.json 记录准备、测试、清理和归档耗时。\n');
+    + '公开 results.json 记录分组结论及耗时。原始报告、截图和录像仅供本次 runner 校验。\n');
 }

@@ -82,6 +82,12 @@ test('手动定向功能验证只调度一个用例，PR 事件不能缩减功�
     assert.equal(chosen.include[0].filter, 'SETTINGS-004/1 SETTINGS-004：客服、常见问题与各平台下载帮助浏览$');
     assert.equal(chosen.include[0].playwrightShard, '');
     assert.notEqual(run({ CI_FUNCTIONAL_CASE: 'settings-help', GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
+    assert.equal(run({ CI_FUNCTIONAL_CASE: 'buy-in-message-retry' }).status, 0);
+    const buyIn = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
+    assert.equal(buyIn.include.length, 1);
+    assert.match(buyIn.include[0].filter, /^MESSAGE-7604 /);
+    assert.equal(buyIn.include[0].playwrightShard, '');
+    assert.notEqual(run({ CI_FUNCTIONAL_CASE: 'buy-in-message-retry', GITHUB_EVENT_NAME: 'pull_request' }).status, 0);
     const visual = { CI_FUNCTIONAL_CASE: 'all', CI_IOS_GROUP: 'wallet-help', CI_IOS_LOCALE: 'all', CI_VISUAL_CASE: 'contact-us' };
     assert.equal(run(visual).status, 0);
     const chosenVisual = JSON.parse(readFileSync(output, 'utf8').split('\n').filter(line => line.startsWith('matrix=')).at(-1).slice(7));
