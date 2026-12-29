@@ -21,7 +21,8 @@ export function groupEnvironment(group, base) {
     IOS_ANIMATION_RECORD_ONLY: group.recordOnly ? '1' : '0',
     ANIMATION_CASE: group.animation || '', ANIMATION_PART: group.animationPart || '',
     CLRN_CI_ACCOUNT: group.account };
-  for (const key of [...credentialKeys, 'CLRN_IOS_CI_TEST_ACCOUNTS', 'GITHUB_ENV']) delete env[key];
+  for (const key of [...credentialKeys, 'CLRN_IOS_CI_TEST_ACCOUNTS', 'GITHUB_ENV',
+    'IOS_BUY_IN_EVIDENCE_RECIPIENT', 'IOS_BUY_IN_ENCRYPTED_RECORDING', 'IOS_BUY_IN_ENCRYPTED_METADATA']) delete env[key];
   return env;
 }
 
@@ -103,6 +104,16 @@ export function nativeHooks(plan, base, signal) {
       const file = join(base.RUNNER_TEMP, 'clrn-buy-in-retry-phase');
       env.IOS_BUY_IN_PHASE_FILE = file;
       rmSync(file, { force: true });
+      if (base.IOS_BUY_IN_EVIDENCE_RECIPIENT) {
+        if (applicationCommit !== '41ad257346c12716421cd105bcd225fc5d489f39') {
+          throw new Error('录屏导出仅允许 MESSAGE-7604 的固定 Staging 应用提交。');
+        }
+        env.IOS_BUY_IN_EVIDENCE_RECIPIENT = base.IOS_BUY_IN_EVIDENCE_RECIPIENT;
+        env.IOS_BUY_IN_ENCRYPTED_RECORDING = join(base.RUNNER_TEMP, 'clrn-buy-in-evidence.mov.cms');
+        env.IOS_BUY_IN_ENCRYPTED_METADATA = join(base.RUNNER_TEMP, 'clrn-buy-in-evidence.json.cms');
+        rmSync(env.IOS_BUY_IN_ENCRYPTED_RECORDING, { force: true });
+        rmSync(env.IOS_BUY_IN_ENCRYPTED_METADATA, { force: true });
+      }
       try {
         await run('npm', args);
       } finally {

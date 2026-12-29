@@ -5,7 +5,9 @@ const groupFields = ['group', 'locale', 'shard', 'filter', 'mode', 'animation',
   'animationPart', 'recordOnly', 'playwrightShard', 'label'];
 const elapsedFields = ['prepareMs', 'testMs', 'validateMs', 'cleanupMs', 'archiveMs'];
 const phases = new Set(['prepare', 'test', 'validate', 'cleanup', 'archive']);
-const buyInPhases = new Set(['guest', 'sign-in', 'inbox-prefetch', 'pending-open', 'pending-error',
+const buyInPhases = new Set(['guest', 'sign-in', 'inbox-tap', 'inbox-entry-visible',
+  'pending-open-session', 'pending-open-rule', 'pending-open-tap', 'pending-open-list-visible',
+  'pending-open-response', 'pending-open-assert', 'pending-error',
   'pending-retry-failure', 'pending-recovery', 'processed-open', 'processed-recovery',
   'processed-refresh', 'processed-refresh-recovery', 'cleanup', 'complete']);
 

@@ -26,6 +26,10 @@ on:
         type: choice
         default: all
         options: [all, club-search-results, settings-help, buy-in-message-retry]
+      evidence_recipient:
+        description: MESSAGE-7604 专用，接收者的 RSA X.509 公共 PEM 证书的单行 Base64
+        type: string
+        default: ''
       visual_case:
         description: 手动 wallet-help 或 guest 定向页面；PR 门禁仍执行原有完整范围
         type: choice
@@ -169,6 +173,12 @@ jobs:
           brew install ffmpeg
           python -m venv e2e/.venv
           e2e/.venv/bin/python -m pip install -r e2e/mitmproxy/requirements.txt
+      - name: 为定向录屏准备 OpenSSL 3
+        if: >-
+          github.event_name == 'workflow_dispatch' && inputs.group == 'functional' && inputs.functional_case == 'buy-in-message-retry' && matrix.business == 'app' && inputs.evidence_recipient != ''
+        run: |
+          brew list --versions openssl@3 >/dev/null || brew install openssl@3
+          printf 'IOS_BUY_IN_OPENSSL=%s/bin/openssl\n' "$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
       - name: 创建专用模拟器
         run: |
           udid=$(xcrun simctl create clrn-full com.apple.CoreSimulator.SimDeviceType.iPhone-16 com.apple.CoreSimulator.SimRuntime.iOS-18-5)
@@ -178,10 +188,22 @@ jobs:
         env:
           CLRN_IOS_CI_TEST_ACCOUNTS: ${{ secrets.CLRN_IOS_CI_TEST_ACCOUNTS }}
           TESTING_API_TOKEN: ${{ secrets.STAGING_TESTING_API_TOKEN }}
+          IOS_BUY_IN_EVIDENCE_RECIPIENT: ${{ github.event_name == 'workflow_dispatch' && inputs.group == 'functional' && inputs.functional_case == 'buy-in-message-retry' && matrix.business == 'app' && inputs.evidence_recipient != '' && inputs.evidence_recipient || '' }}
         run: node scripts/run-ios-business.mjs
       - name: 恢复 runner 代理设置
         if: always()
         run: node ios/full/system-proxy.mjs restore
+      - name: 交付通过验收的加密候选录屏
+        if: >-
+          success() && steps.native_test.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.group == 'functional' && inputs.functional_case == 'buy-in-message-retry' && matrix.business == 'app' && inputs.evidence_recipient != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-buy-in-encrypted-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/clrn-buy-in-evidence.mov.cms
+            ${{ runner.temp }}/clrn-buy-in-evidence.json.cms
       - name: 保存公开分组状态和安全失败摘要
         if: always()
         id: test_artifacts
