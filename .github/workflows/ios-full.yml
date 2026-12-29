@@ -193,17 +193,16 @@ jobs:
       - name: 恢复 runner 代理设置
         if: always()
         run: node ios/full/system-proxy.mjs restore
-      - name: 交付通过验收的加密候选录屏
+      - name: 暂存通过验收的加密候选录屏
         if: >-
           success() && steps.native_test.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.group == 'functional' && inputs.functional_case == 'buy-in-message-retry' && matrix.business == 'app' && inputs.evidence_recipient != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-buy-in-encrypted-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          retention-days: 1
-          if-no-files-found: error
-          path: |
-            ${{ runner.temp }}/clrn-buy-in-evidence.mov.cms
-            ${{ runner.temp }}/clrn-buy-in-evidence.json.cms
+        id: encrypted_evidence
+        run: |
+          test -s "$RUNNER_TEMP/clrn-buy-in-evidence.mov.cms"
+          test -s "$RUNNER_TEMP/clrn-buy-in-evidence.json.cms"
+          destination="ios/artifacts/public-business/app"
+          mv "$RUNNER_TEMP/clrn-buy-in-evidence.mov.cms" "$destination/"
+          mv "$RUNNER_TEMP/clrn-buy-in-evidence.json.cms" "$destination/"
       - name: 保存公开分组状态和安全失败摘要
         if: always()
         id: test_artifacts
@@ -211,11 +210,13 @@ jobs:
         with:
           name: ios-ci-result-${{ matrix.business }}-${{ github.run_id }}
           overwrite: true
-          retention-days: 30
+          retention-days: ${{ steps.encrypted_evidence.outcome == 'success' && 1 || 30 }}
           if-no-files-found: error
           path: |
             ios/artifacts/public-business/${{ matrix.business }}/results.json
             ios/artifacts/public-business/${{ matrix.business }}/summary.md
+            ${{ steps.encrypted_evidence.outcome == 'success' && 'ios/artifacts/public-business/app/clrn-buy-in-evidence.mov.cms' || '' }}
+            ${{ steps.encrypted_evidence.outcome == 'success' && 'ios/artifacts/public-business/app/clrn-buy-in-evidence.json.cms' || '' }}
       - name: 公开分组结果入口
         if: always() && steps.test_artifacts.outputs.artifact-url != ''
         env:
