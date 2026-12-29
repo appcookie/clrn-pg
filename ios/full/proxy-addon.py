@@ -224,8 +224,7 @@ class IosVisualProxy:
                 flow.response = http.Response.make(200, json.dumps(club_search_response).encode(),
                                                    {'Content-Type': 'application/json'})
                 return
-            if is_staging(flow.request.host) and self.observer.override(flow):
-                await self.observer.wait_for_override(flow)
+            if is_staging(flow.request.host) and await self.observer.apply_override(flow):
                 return
             if self.functional:
                 path = urlsplit(flow.request.path).path
