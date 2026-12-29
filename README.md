@@ -31,17 +31,17 @@ IOS_SIMULATOR_UDID=<专用模拟器 UUID> npm run test:ios
 
 差异比例统一由 `ios/visual.mjs` 的 `maximumChangedPixelRatio = 0.005` 定义，静态截图、动画起止帧、局部分区及同类截图稳定性均使用该规则：等于 0.5% 通过，超过失败；单颜色通道差异不超过 12 时不计为变化像素。局部图按裁切后的面积计算，显式排除区域从分母扣除；全部排除、尺寸不符和缺少基准仍失败。动画是否真实运动、原始时间戳、轨迹、相位和控件业务状态继续由各自断言验证，不能把图片差异比例当作运动幅度或时间比例。
 
-首次运行 reference 后，从 Actions 产物取回 `snapshots/`，审查并提交，再用 compare 验证后续 Release。不会自动把新版本覆盖成基准。动画按页面就绪后的相对时间采样，当前比较对循环动画的起始相位和网络内容敏感，需要查看 MP4/diff 判断原因；不覆盖页面切换过程或精确动画性能检测。原始 MP4 可用于人工对照。
+在专用模拟器本地运行 reference 后，审查并提交 `ios/snapshots/` 中的候选，再用 compare 验证后续 Release。不会自动把新版本覆盖成基准。动画按页面就绪后的相对时间采样，当前比较对循环动画的起始相位和网络内容敏感，需要查看 MP4/diff 判断原因；不覆盖页面切换过程或精确动画性能检测。原始 MP4 可用于人工对照。
 
 ## CI
 
-`ios-simulator.yml` 保留为无需自定义 Secrets 的手动冒烟入口。PR、master 推送统一执行 `ios-full.yml`，在一个 Linux job 中完成公共检查，再分配 App、德州、拼三张三个 macOS runner；原 Staging 冒烟已并入 App。仍执行静态截图比较和当前未隔离的 20 组录屏；其余 5 组列在 [隔离目录](ios/full/quarantined/README.md)，不计为通过。其中登录场景需要下文列出的测试账号 Secrets。固定 macOS 15 / Xcode 16.4 / iPhone 16 / iOS 18.5，避免自动选设备造成基准漂移。截图、MP4、帧序列、日志、报告和 reference 产物保存 30 天；长期基准需审查后入库。手动运行可选择模式和页面过滤条件。
+`ios-simulator.yml` 保留为无需自定义 Secrets 的手动冒烟入口。PR、master 推送统一执行 `ios-full.yml`，在一个 Linux job 中完成公共检查，再分配 App、德州、拼三张三个 macOS runner；原 Staging 冒烟已并入 App。仍执行静态截图比较和当前未隔离的 20 组录屏；其余 5 组列在 [隔离目录](ios/full/quarantined/README.md)，不计为通过。其中登录场景需要下文列出的测试账号 Secrets。固定 macOS 15 / Xcode 16.4 / iPhone 16 / iOS 18.5，避免自动选设备造成基准漂移。截图、录像、报告和 reference 候选仅在运行期间保存在 runner 上。Actions 保留日志与运行摘要。长期基准需审查后入库。手动运行可选择模式和页面过滤条件。
 
 扩展页面见 `ios/scenarios.mjs`；更新应用只需修改部署记录，不需要修改业务代码。
 
 ## Web / Android 全量迁移
 
-完整清单及原生验证状态见 [docs/coverage.md](docs/coverage.md)。`ios/full/` 覆盖共享静态场景、德州/拼三张/战绩状态、转场和素材动画，并加入 Web 的 60 个功能、8 个交互和 3 个弱网案例。代码收集通过不等于这些原生用例已经通过；运行证据以相应业务组的 CI 报告为准。
+完整清单及原生验证状态见 [docs/coverage.md](docs/coverage.md)。`ios/full/` 覆盖共享静态场景、德州/拼三张/战绩状态、转场和素材动画，并加入 Web 的 60 个功能、8 个交互和 3 个弱网案例。代码收集通过不等于这些原生用例已经通过；运行结果见业务 job 的 CI 日志和摘要。
 
 ```sh
 npm run check         # TypeScript、算法/协议/清单契约与实际用例收集
@@ -73,19 +73,19 @@ v12 数组、v13 字典、所有节点健康响应及 CORS 预检完整透传；
 
 游客组不需要凭据。登录组需要仓库 Secret `CLRN_IOS_CI_TEST_ACCOUNTS`（至少一个独立 iOS 测试账号），以及余额准备/创建数据所需的仓库 Secret `STAGING_TESTING_API_TOKEN`（工作流映射为运行时变量 `TESTING_API_TOKEN`）。账号池格式为 `{"accounts":[{"username":"clrnciios001","password":"实际密码","status":"ready"}]}`；只配置确实已创建的账号，禁止借用 Web/Android 并发占用的账号。账号级排队锁保证同一账号不会被多个 job 同时使用。
 
-PR 和 master push 默认以 `compare` 运行三语言游客静态截图，以及 `ios/full/animation-gate-cases.json` 中未列入 [隔离清单](ios/full/quarantined/README.md)的 20 个英文录屏分片。牌局分片继续比较页面静态截图；每个运行中的录屏分片必须执行指定用例并产出有效 MP4。CI 产物里的 `index.html` 可直接播放。隔离的 5 组不会在 PR 中运行，CI 摘要会逐项列出，不能视为通过。动画帧数、相位、轨迹、循环变化与素材播放效果均不在当前 PR 的自动门禁中，后续方案和全部 25 组范围见 [React Native #7056](https://github.com/kevinanew/laiwan_react_native/issues/7056)。汇总检查名为 `iOS screenshot and video gate`，任一应运行分片失败、取消或未运行都会失败。
+PR 和 master push 默认以 `compare` 运行三语言游客静态截图，以及 `ios/full/animation-gate-cases.json` 中未列入 [隔离清单](ios/full/quarantined/README.md)的 20 个英文录屏分片。牌局分片继续比较页面静态截图；每个运行中的录屏分片必须执行指定用例并产出有效 MP4。隔离的 5 组不会在 PR 中运行，CI 摘要会逐项列出，不能视为通过。动画帧数、相位、轨迹、循环变化与素材播放效果均不在当前 PR 的自动门禁中，后续方案和全部 25 组范围见 [React Native #7056](https://github.com/kevinanew/laiwan_react_native/issues/7056)。汇总检查名为 `iOS screenshot and video gate`，任一应运行分片失败、取消或未运行都会失败。
 
-完整回归失败时，先打开 Actions 运行首页的「iOS 完整回归失败原因」摘要；其中列出失败分片、具体用例的首条错误和测试证据入口。完整堆栈、截图及录像仍保存在对应分片的产物中。
+完整回归失败时，先打开 Actions 运行首页的「iOS 完整回归失败原因」摘要，再进入失败的业务 job 查看分组摘要和测试日志。摘要列出可取得的用例错误和分组状态。
 
 真实建房失败保留 HTTP 200 与业务 ok=true 的断言，不自动重放 POST。安全传输诊断包含建房请求序号、无参数路径、时间、响应归属及固定失败类别；HTTP 0 与界面 502 的区别、证据缺口及恢复条件见 [#22 调查记录](docs/issue-22-investigation.md)。
 
 手动 `group=quarantined` 可只重跑隔离的 5 组，`group=animations` 可运行完整清单的旧动画断言作为诊断，两者都不作为 PR 门禁。`group=all` 包括其他业务和功能测试。静态截图基准继续保留审查来源和 SHA-256；缺少静态基准会在分配 macOS runner 前失败。录屏供人工观看，不自动批准新动画基准。
 
-完整回归的参考图只使用 `ios/snapshots/v1/<module>/<page>/<state>/ios/iphone16-ios18.5/<locale>/<kind>/<sample>.png`，可被 `laiwan_screenshot` 直接读取。已通过的 `smoke` CI 报告也可用 `node ios/full/export-candidates.mjs <新目录> <下载后的 artifact 目录>...` 导出真实候选；工具核对所有测试通过、同一 Release 与每张 PNG，并标记 `unreviewed`。逐图审查后将候选的 `v1/` 放入 `ios/snapshots/v1/`；PR 的 `compare` 会自动运行，缺少基准会在分配 macOS runner 前失败。当前 Staging 提示卡 CTA 被遮挡属于已记录的发布包布局缺陷，保存其真实参考图不代表认可该布局。
+完整回归的参考图只使用 `ios/snapshots/v1/<module>/<page>/<state>/ios/iphone16-ios18.5/<locale>/<kind>/<sample>.png`，可被 `laiwan_screenshot` 直接读取。已取得的 `smoke` 报告及原图可用 `node ios/full/export-candidates.mjs <新目录> <报告及原图目录>...` 导出真实候选；工具核对所有测试通过、同一 Release 与每张 PNG，并标记 `unreviewed`。逐图审查后将候选的 `v1/` 放入 `ios/snapshots/v1/`；PR 的 `compare` 会自动运行，缺少基准会在分配 macOS runner 前失败。当前 Staging 提示卡 CTA 被遮挡属于已记录的发布包布局缺陷，保存其真实参考图不代表认可该布局。
 
 PR 游客矩阵现在要求 **64 张本轮静态截图**（英文页面 18 / 启动 6，简中和繁中各页面 18 / 启动 2）。独立验收清单同时核对基准预检、实际测试身份及报告附件；缺图、缺录屏、测试删除/跳过、损坏 PNG 或附件文件丢失都会失败。不能通过只删 `review.json` 条目让缺失基准通过预检。登录业务组不包含在这 77 张游客截图内。
 
-本轮截图在每个 job 的 Summary 中提供下载入口，产物名为 `ios-current-screenshots-<语言>-<分片>-<attempt>`。解压后打开 `index.html` 可逐图查看，`v1/` 可供截图中心读取，`manifest.json` 记录本轮 CI、发布包及原图 SHA-256。`compare` 使用已有基准并发布新采集结果，不会自动改写仓库基准；所以 PR 文件差异中不一定有新增 PNG。手动导出也支持 compare 转场中没有 `.png` 后缀的关键帧，以及 Actions 实际下载的目录结构。
+截图验收仍会在 runner 上生成 `index.html`、`v1/` 和记录发布包及原图 SHA-256 的 `manifest.json`。对于可以在本地专用模拟器复现的用例，可用本地截图导出查看这些文件。`compare` 对照已审查基准，禁止自动改写仓库基准。
 
 全量覆盖契约按三语言核对 Web 的 91 个流程/260 个状态；五个下载帮助页面只有 Web/Android 自托管渠道具有入口，iOS 验证入口不存在，其余 86 个流程/255 个状态均关联实际注册的三语原生测试。21 项动画关联实际注册的原生执行入口。英文升级提示以真实动态关键帧替代同名静态图；Web 分享复制确认框映射为 iOS 系统分享面板的显示、选项和取消。游客搜索动画统一使用英文并验证关闭后重开，保留匹配面板入场和独立品牌淡入检查，保存原始录屏与关键帧。类型与 `--list` 检查只证明代码和登记完整，不能代替实际运行。详细映射和限制见 [覆盖说明](docs/coverage.md)。 新增的俱乐部有牌局场景由 mitmproxy 在该用例中提供固定数据，仍需从 iPhone 16 / iOS 18.5 的 reference 运行采集并审查三语言原生图片。
 
@@ -101,7 +101,6 @@ PR 游客矩阵现在要求 **64 张本轮静态截图**（英文页面 18 / 启
 原片的重复、回退时间戳保留在诊断中；候选图片只按原始帧序选择时间严格递增的真实帧。
 清单记录关键帧的媒体时间与原始帧序，所需起点、中间状态、终点或可见稳定时长缺失仍失败。
 
-每个有报告的 CI 分片（含失败运行）导出 `ios-video-evidence-*` 产物，包含 MP4、关键帧 PNG、
-`manifest.json` 和构建身份。下载后解压到 `clrn-pg/ios/artifacts/video-evidence/<运行编号>-<分片>/`，
-在 Laiwan Screenshot 中点击“测试录像”即可播放、拖动和下载原片。清单标明各项测试状态；
-普通预览帧与参与图像断言的关键帧分别展示，均不会自动批准为基准。完整原始 MOV 仍保留在测试产物中。
+录像证据目录包含 MP4、关键帧 PNG、`manifest.json` 和构建身份。已有证据可放在
+`clrn-pg/ios/artifacts/video-evidence/<运行编号>-<分片>/`，在 Laiwan Screenshot 中点击“测试录像”查看。
+清单标明各项测试状态，分别展示普通预览帧与参与图像断言的关键帧。

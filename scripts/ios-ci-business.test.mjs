@@ -8,7 +8,7 @@ import { bundleIosMatrix, groupKey } from './ios-ci-plan.mjs';
 import { iosAccountMatrix, ciAccounts } from './ci-accounts.mjs';
 import { executeIosGroups, assertGroupsPassed } from './ios-ci-groups.mjs';
 import { groupEnvironment, fullTestArgs, validateCompletedReport } from './ios-ci-native.mjs';
-import { verifyBusinessResults } from './verify-ios-business.mjs';
+import { verifyBusinessResult } from './verify-ios-business.mjs';
 import { runCiCommand } from './ios-ci-command.mjs';
 import { jobTiming } from './ios-ci-timing.mjs';
 
@@ -108,19 +108,16 @@ test('取消、意外跳过、未完成、缺失或错组都不能通过', async
   assert.doesNotThrow(() => assertGroupsPassed(groups, passing));
 });
 
-test('总门禁核对每个业务和分组身份及运行来源，拒绝前轮结果、漏组与重复结果', () => {
+test('业务 job 核对本次计划和分组身份，拒绝其他运行、其他 attempt 与漏组', () => {
   const matrix = bundleIosMatrix(iosAccountMatrix('123', 'pr', 'all', ciAccounts), '123', ciAccounts, true);
-  const reports = matrix.include.map(plan => ({ plan, run: '123', attempt: '2',
-    results: plan.groups.map(group => ({ group, status: 'passed' })) }));
-  assert.doesNotThrow(() => verifyBusinessResults(matrix, reports, '123', '2'));
-  assert.throws(() => verifyBusinessResults(matrix, reports, '124', '2'));
-  assert.throws(() => verifyBusinessResults(matrix, reports, '123', '1'));
-  assert.doesNotThrow(() => verifyBusinessResults(matrix, reports, '123', '3'));
-  assert.throws(() => verifyBusinessResults(matrix, reports.slice(1), '123', '2'));
-  assert.throws(() => verifyBusinessResults(matrix, [reports[0], reports[0], reports[2]], '123', '2'));
-  const missing = structuredClone(reports);
-  missing[0].results.pop();
-  assert.throws(() => verifyBusinessResults(matrix, missing, '123', '2'));
+  const [plan, other] = matrix.include;
+  const report = { plan, run: '123', attempt: '2', results: plan.groups.map(group => ({ group, status: 'passed' })) };
+  assert.doesNotThrow(() => verifyBusinessResult(plan, report, '123', '2'));
+  assert.throws(() => verifyBusinessResult(plan, report, '124', '2'));
+  assert.throws(() => verifyBusinessResult(plan, report, '123', '1'));
+  assert.throws(() => verifyBusinessResult(plan, report, '123', '3'));
+  assert.throws(() => verifyBusinessResult(other, report, '123', '2'));
+  assert.throws(() => verifyBusinessResult(plan, { ...report, results: report.results.slice(1) }, '123', '2'));
 });
 
 test('分组进程显式切换语言、模式、账号，游客和Staging不会继承登录凭据', () => {
@@ -236,7 +233,8 @@ test('自动工作流仅一个Mac矩阵入口，Staging不再自动申请Mac，�
   assert.match(workflow, /'iOS diagnostic checks' \|\| 'check'/);
   assert.match(workflow, /'iOS Staging diagnostics' \|\| 'simulator'/);
   assert.match(workflow, /IOS_INCLUDE_STAGING: \$\{\{ github.event_name != 'workflow_dispatch' \}\}/);
-  assert.match(workflow, /run: node scripts\/verify-ios-business.mjs/);
+  assert.match(workflow.split('\n  simulator:')[0], /run: node scripts\/verify-ios-business.mjs/);
+  assert.doesNotMatch(workflow + staging, /actions\/(?:upload|download)-artifact@/);
   assert.equal((workflow.match(/npx appium driver install/g) || []).length, 1);
 });
 

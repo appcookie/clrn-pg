@@ -14,9 +14,9 @@ PR 和 master push 由 `ios-full.yml` 执行。公共静态检查、类型检查
 
 每个业务 job 只持有一个公开账号，以 `ios-account-<username>` 的 job concurrency 跨运行互斥；不再在一个 job 内切换多个账号锁。公开账号由运行 ID 和固定业务偏移轮转，重跑保持稳定。只有一个或两个已就绪账号时，共享账号的业务 job 排队。各登录组执行前，在持锁范围内重新准备余额和房间；凭据通过私有临时文件注入该组进程，随后删除文件，游客和 Staging 不继承登录凭据。三台同时运行需要至少三个就绪账号。
 
-固定输出目录在下一组执行前清空；清空前，各组将报告、截图、MP4、可浏览证据、构建身份、reference 候选和 `group.json` 归档到 `ios/artifacts/business/<business>/<group>-<locale>-<shard>/`。失败运行也归档；视频导出失败仍复制原始结果。业务产物名包含 business、run ID 和 attempt，保留 30 天。reference 目录是该组结束时的候选快照，包含仓库已有基准；候选未自动批准，审查时结合该组报告确认本轮实际生成的文件。
+固定输出目录在下一组执行前清空；清空前，各组在 runner 本地将报告、截图、MP4、可浏览证据、构建身份、reference 候选和 `group.json` 归档到 `ios/artifacts/business/<business>/<group>-<locale>-<shard>/`。失败运行也归档；视频导出失败仍复制原始结果。归档随临时 runner 清理。reference 目录是该组结束时的候选快照，包含仓库已有基准。
 
-`results.json` 在测试启动前先记录 pending/running，随后记录每组 prepare、test、validate、cleanup、archive 的耗时与错误。失败后继续后续组，取消后剩余组标记 cancelled；任一 failed、cancelled、pending、running、skipped 或缺失组都不能通过。总门禁还核对完整业务计划、运行 ID、attempt 及逐组结果。小型状态产物按业务和 run ID 命名，业务重跑时覆盖；仅重跑失败 job 时允许复用同一运行较早 attempt 的成功业务结果，不接受其他运行或未来 attempt。完整证据仍按 attempt 分开保存。compare 失败仍沿用原缺基准诊断选择；仅采集候选时预检依然失败，不能冒充正式通过。手动诊断使用不同的检查名称。
+`results.json` 在测试启动前先记录 pending/running，随后记录每组 prepare、test、validate、cleanup、archive 的耗时与错误。失败后继续后续组，取消后剩余组标记 cancelled。每个业务 job 直接核对本地结果的业务计划、当前运行 ID、当前 attempt 和逐组状态。任一 failed、cancelled、pending、running、skipped 或缺失组都会阻断业务 job，汇总门禁检查整个矩阵的结论。只重跑失败 job 时，GitHub 沿用同一运行中先前已经通过的 job。分组结果和可用错误写入业务 job 摘要。compare 缺基准时仍运行原诊断范围，预检失败继续阻断总门禁。手动诊断使用不同的检查名称。
 
 ## 本地验证范围
 
@@ -33,7 +33,7 @@ node --import tsx --test scripts/ci-accounts.test.mjs ios/full/select-ci-matrix.
 
 按本次只跑相关测试的要求，没有触发完整 CI。尚不能据此确认真实模拟器环境复用或实际耗时，也未将 issue 的实测验收视为完成。
 
-后续首轮自动回归的汇总摘要会记录每个业务 job 的创建至开始间隔、公共初始化、分组执行及归档、总执行时间和结论；每组细分耗时见 `results.json`。创建至开始间隔包含调度和账号锁等待，不能全部归为机器启动时间。请用真实运行填写下表，再核对 App 预计 207～252 分钟、德州 82～92 分钟、拼三张 114～134 分钟与 timeout 的余量；表内估算尚未验证。
+后续首轮自动回归的汇总摘要会记录每个业务 job 的创建至开始间隔、公共初始化、分组执行及归档、总执行时间和结论；各业务 job 的摘要记录逐组测试耗时。创建至开始间隔包含调度和账号锁等待，不能全部归为机器启动时间。请用真实运行填写下表，再核对 App 预计 207～252 分钟、德州 82～92 分钟、拼三张 114～134 分钟与 timeout 的余量；表内估算尚未验证。
 
 | run / attempt | 业务 | 等待 | 初始化 | 测试及归档 | 总执行 | timeout 余量 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,4 +43,4 @@ node --import tsx --test scripts/ci-accounts.test.mjs ios/full/select-ci-matrix.
 
 GitHub 连接器读取 master 分支保护检查列表返回 403，本机 GitHub CLI 返回 404，未能确认管理配置；实现保留现有 `plan`、`proxy-check`、`check`、`simulator` 和 `iOS screenshot and video gate` 检查名，但仓库实际配置仍需有管理权限的维护者核对。
 
-实际验收还需检查三台实际申请数、组间登录/语言/代理状态、失败组证据、跨运行账号排队，以及各业务产物的磁盘占用和上传时长。手动 `all` 或完整动画诊断的范围大于当前 PR 预算，仍受各 job timeout 限制；超时不能视为通过。
+实际验收还需检查三台实际申请数、组间登录/语言/代理状态、失败组摘要、跨运行账号排队，以及各业务临时文件的磁盘占用。手动 `all` 或完整动画诊断的范围大于当前 PR 预算，仍受各 job timeout 限制；超时不能视为通过。
