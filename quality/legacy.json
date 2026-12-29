@@ -1634,16 +1634,6 @@
   },
   {
     "tool": "eslint",
-    "file": "ios/full/ci-failure-summary.mjs",
-    "line": 73,
-    "column": 7,
-    "rule": "max-depth",
-    "message": "Blocks are nested too deeply (4). Maximum allowed is 3.",
-    "anchor": "2104c624d1768a57e5774258f77125a0621258a59c558b52e16d93e86dd72052",
-    "reason": "基线已有嵌套；保留原检查路径，待对应功能迁移时消除。"
-  },
-  {
-    "tool": "eslint",
     "file": "ios/full/country-picker.ts",
     "line": 6,
     "column": 8,
