@@ -10,7 +10,9 @@ function killGroup(child, signal) {
 export function runCiCommand(command, args, env, signal) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(new Error('执行已取消'));
-    const child = spawn(command, args, { env, stdio: 'inherit', detached: true });
+    // Child output can contain native input values. Keep detailed evidence in
+    // the runner-local test reports rather than forwarding it to Actions.
+    const child = spawn(command, args, { env, stdio: 'ignore', detached: true });
     let force;
     const abort = () => {
       killGroup(child, 'SIGTERM');

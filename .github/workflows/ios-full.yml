@@ -182,22 +182,9 @@ jobs:
       - name: 恢复 runner 代理设置
         if: always()
         run: node ios/full/system-proxy.mjs restore
-      - name: 保存各组报告、截图、录像、构建身份及候选
+      - name: 保存公开分组状态和安全失败摘要
         if: always()
         id: test_artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-business-${{ matrix.business }}-${{ github.run_id }}-${{ github.run_attempt }}
-          retention-days: 30
-          if-no-files-found: error
-          path: |
-            ios/artifacts/business/
-            ios/artifacts/full-results/
-            ios/artifacts/full-report/
-            ios/artifacts/results/
-            ios/artifacts/release/build-info.json
-      - name: 保存分组状态和失败摘要供总门禁汇总
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ios-ci-result-${{ matrix.business }}-${{ github.run_id }}
@@ -205,13 +192,13 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           path: |
-            ios/artifacts/business/${{ matrix.business }}/results.json
-            ios/artifacts/business/${{ matrix.business }}/summary.md
-      - name: 分组证据入口
+            ios/artifacts/public-business/${{ matrix.business }}/results.json
+            ios/artifacts/public-business/${{ matrix.business }}/summary.md
+      - name: 公开分组结果入口
         if: always() && steps.test_artifacts.outputs.artifact-url != ''
         env:
           ARTIFACT_URL: ${{ steps.test_artifacts.outputs.artifact-url }}
-        run: echo "[下载本业务全部分组证据]($ARTIFACT_URL)，解压后按分组打开 index.html 或报告。" >> "$GITHUB_STEP_SUMMARY"
+        run: echo "[下载本业务分组状态与失败阶段]($ARTIFACT_URL)。截图及录像仍在 runner 内校验。" >> "$GITHUB_STEP_SUMMARY"
       - name: 删除专用模拟器
         if: always() && env.IOS_SIMULATOR_UDID != ''
         run: xcrun simctl delete "$IOS_SIMULATOR_UDID"
