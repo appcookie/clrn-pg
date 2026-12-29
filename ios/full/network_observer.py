@@ -99,6 +99,12 @@ class NetworkObserver:
             return True
         return False
 
+    async def apply_override(self, flow):
+        if not self.override(flow):
+            return False
+        await self.wait_for_override(flow)
+        return True
+
     async def wait_for_override(self, flow):
         # 只有当前精确规则的请求异步等待，其他流量和控制接口照常处理。
         held = self.held
