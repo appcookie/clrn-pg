@@ -157,6 +157,5 @@ function readJson(file) { return JSON.parse(readFileSync(file, 'utf8')); }
 export function writeBusinessSummary(plan, results) {
   const rows = results.map(result => `| ${groupKey(result.group)} | ${result.status} | ${Math.round((result.testMs || 0) / 1000)} |`);
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-    `### ${plan.label} 分组结果\n\n| 分组 | 状态 | 测试秒数 |\n| --- | --- | --- |\n${rows.join('\n')}\n\n`
-    + '业务产物中各分组的 current-screenshots/index.html、video-evidence/index.html 可直接浏览；results.json 记录准备、测试、清理和归档耗时。\n');
+    `### ${plan.label} 分组结果\n\n| 分组 | 状态 | 测试秒数 |\n| --- | --- | --- |\n${rows.join('\n')}\n\n`);
 }

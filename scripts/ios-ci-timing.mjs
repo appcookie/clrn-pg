@@ -27,7 +27,7 @@ export async function recordTimings(env = process.env) {
   appendFileSync(env.GITHUB_STEP_SUMMARY,
     '\n### 业务 runner 实测耗时（秒）\n\n| 业务 | 排队及锁等待 | 初始化 | 分组执行及归档 | 总执行 | 结果 |\n| --- | --- | --- | --- | --- | --- |\n'
     + rows.map(row => `| ${row.name} | ${number(row.wait)} | ${number(row.setup)} | ${number(row.test)} | ${number(row.total)} | ${row.conclusion} |`).join('\n')
-    + '\n\n分组内各阶段耗时见 results.json。排队包含 GitHub 调度及账号锁等待。\n');
+    + '\n\n分组测试耗时见各业务 job 的摘要。排队包含 GitHub 调度及账号锁等待。\n');
 }
 
 if (process.argv[1]?.endsWith('/ios-ci-timing.mjs')) await recordTimings();

@@ -182,36 +182,15 @@ jobs:
       - name: 恢复 runner 代理设置
         if: always()
         run: node ios/full/system-proxy.mjs restore
-      - name: 保存各组报告、截图、录像、构建身份及候选
+      - name: 核对此业务的分组、运行及 attempt
+        run: node scripts/verify-ios-business.mjs
+      - name: 将分组失败详情写入运行摘要
         if: always()
-        id: test_artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-business-${{ matrix.business }}-${{ github.run_id }}-${{ github.run_attempt }}
-          retention-days: 30
-          if-no-files-found: error
-          path: |
-            ios/artifacts/business/
-            ios/artifacts/full-results/
-            ios/artifacts/full-report/
-            ios/artifacts/results/
-            ios/artifacts/release/build-info.json
-      - name: 保存分组状态和失败摘要供总门禁汇总
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ci-result-${{ matrix.business }}-${{ github.run_id }}
-          overwrite: true
-          retention-days: 30
-          if-no-files-found: error
-          path: |
-            ios/artifacts/business/${{ matrix.business }}/results.json
-            ios/artifacts/business/${{ matrix.business }}/summary.md
-      - name: 分组证据入口
-        if: always() && steps.test_artifacts.outputs.artifact-url != ''
         env:
-          ARTIFACT_URL: ${{ steps.test_artifacts.outputs.artifact-url }}
-        run: echo "[下载本业务全部分组证据]($ARTIFACT_URL)，解压后按分组打开 index.html 或报告。" >> "$GITHUB_STEP_SUMMARY"
+          IOS_BUSINESS: ${{ matrix.business }}
+        run: |
+          summary="ios/artifacts/business/$IOS_BUSINESS/summary.md"
+          if [ -s "$summary" ]; then cat "$summary" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: 删除专用模拟器
         if: always() && env.IOS_SIMULATOR_UDID != ''
         run: xcrun simctl delete "$IOS_SIMULATOR_UDID"
@@ -239,25 +218,13 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-      - name: 汇集失败分片的简短摘要
-        if: needs.plan.outputs.run_native == 'true'
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          pattern: ios-ci-result-*-${{ github.run_id }}
-          path: ci-failures
-      - name: 核对全部必须执行的分组结果
-        if: needs.plan.outputs.run_native == 'true'
-        env:
-          IOS_BUSINESS_MATRIX: ${{ needs.plan.outputs.matrix }}
-        run: node scripts/verify-ios-business.mjs
       - name: 记录三个业务 job 的排队、初始化、测试和总耗时
         if: always() && needs.plan.outputs.run_native == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ios-ci-timing.mjs
-      - name: 显示失败原因和证据入口
+      - name: 显示失败原因并指向分组摘要
         if: needs.plan.result != 'success' || needs.plan.outputs.preflight != 'success' || needs.proxy-check.result != 'success' || needs.native.result != 'success'
         env:
           CI_PLAN: ${{ needs.plan.result }}

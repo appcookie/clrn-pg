@@ -83,16 +83,6 @@ jobs:
           echo "IOS_SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
       - name: 运行游客页面与动画测试
         run: npm run test:ios
-      - name: 保存截图、动画、页面层级和构建身份
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-simulator-${{ github.run_id }}-${{ github.run_attempt }}
-          retention-days: 30
-          path: |
-            ios/artifacts/results/
-            ios/artifacts/release/build-info.json
-            ios/snapshots/
       - name: 删除专用模拟器
         if: always() && env.IOS_SIMULATOR_UDID != ''
         run: xcrun simctl delete "$IOS_SIMULATOR_UDID"
