@@ -14,6 +14,10 @@ type TouchDetails =
   | { kind: 'swipe'; x1: number; y1: number; x2: number; y2: number; duration: number };
 type MovieTiming = { startedAt: number; fps: number; triggerAt: number; stoppedAt: number };
 
+function publishedFixtureCursor(value: unknown, fixtureCursor?: string): string | null {
+  return typeof fixtureCursor === 'string' && value === fixtureCursor ? fixtureCursor : null;
+}
+
 /** 仅用固定阶段及从原生驱动和代理观察到的精选字段生成加密旁证。 */
 export class BuyInEvidenceTrace {
   phase: Phase = 'inbox-tap';
@@ -66,8 +70,8 @@ export class BuyInEvidenceTrace {
       matchesSignInSession: response.session === sessionKey,
       applicationCount: Array.isArray(applications) ? applications.length : null,
       hasNextPage: Boolean(responseCursor),
-      requestFixtureCursor: fixtureCursor && url.searchParams.get('next_page') === fixtureCursor ? fixtureCursor : null,
-      responseFixtureCursor: fixtureCursor && responseCursor === fixtureCursor ? fixtureCursor : null,
+      requestFixtureCursor: publishedFixtureCursor(url.searchParams.get('next_page'), fixtureCursor),
+      responseFixtureCursor: publishedFixtureCursor(responseCursor, fixtureCursor),
     });
   }
 

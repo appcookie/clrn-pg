@@ -1,6 +1,7 @@
 /** 用原生按键和手势验证带入通知在两类列表中的重试，并核对实际 HTTP 结果。 */
 import { writeFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { encryptBuyInEvidence } from '../buy-in-evidence.mjs';
 import { BuyInEvidenceTrace, type Phase } from './buy-in-evidence-trace';
 import { captureXCTestRecording } from '../xctest-video';
@@ -22,6 +23,7 @@ const emptyText = 'empty-page-text';
 const rowId = 'game-buy-in-application-item';
 const listId = 'game-buy-in-application-list';
 const nextPage = 'buy-in-retry-ios-next';
+const duplicateTapObservationMs = 600;
 const messageTab = 'message-tab';
 const buyInEntry = 'message-notification-item-buy-in';
 const buyInListScreen = 'game-buy-in-application-list-screen';
@@ -128,6 +130,8 @@ async function retryPendingWhileHeld(ui: NativeCase, session: ObservedSession, e
     markPhase('pending-retry-duplicate-tap', evidence);
     const { x, y, width, height } = (await ui.node(retryButton)).bounds;
     await ui.device.input.tap({ x: x + width / 2, y: y + height / 2 });
+    // 首个请求仍在途时，给重复点击可能产生的异步派发留出观察时间。
+    await delay(duplicateTapObservationMs);
     const repeated = await ui.network.heldResponse();
     expect(repeated).toEqual(initial);
     evidence?.heldRetry(initial.sequence, initial.requestCount, repeated?.requestCount ?? 0);
