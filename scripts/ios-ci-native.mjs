@@ -69,6 +69,7 @@ export function nativeHooks(plan, base, signal) {
   const buildCommit = readJson('ios/artifacts/release/build-info.json').applicationCommit;
   if (typeof buildCommit === 'string' && /^[a-f0-9]{40}$/.test(buildCommit)) applicationCommit = buildCommit;
   let env;
+  let buyInPhase;
   const run = (command, args, cancellable = true) => runCiCommand(command, args, env, cancellable ? signal : undefined);
   const node = (script, args = []) => run(process.execPath, [script, ...args]);
   return {
@@ -97,7 +98,17 @@ export function nativeHooks(plan, base, signal) {
       } finally { rmSync(file, { force: true }); }
     },
     async test(group) {
-      await run('npm', group.group === 'staging' ? ['run', 'test:ios'] : fullTestArgs(group));
+      const args = group.group === 'staging' ? ['run', 'test:ios'] : fullTestArgs(group);
+      if (group.shard !== 'buy-in-message-retry') return run('npm', args);
+      const file = join(base.RUNNER_TEMP, 'clrn-buy-in-retry-phase');
+      env.IOS_BUY_IN_PHASE_FILE = file;
+      rmSync(file, { force: true });
+      try {
+        await run('npm', args);
+      } finally {
+        if (existsSync(file)) buyInPhase = readFileSync(file, 'utf8');
+        rmSync(file, { force: true });
+      }
     },
     async validate(group) {
       if (group.group === 'staging') return validateStagingReport(readJson('ios/artifacts/results/report.json'), group.filter);
@@ -118,7 +129,7 @@ export function nativeHooks(plan, base, signal) {
     async save(results) {
       writeFileSync(join(root, 'results.json'), JSON.stringify({ plan, results, applicationId,
         run: base.GITHUB_RUN_ID, attempt: base.GITHUB_RUN_ATTEMPT }, null, 2));
-      const report = publicBusinessResult({ plan, results, applicationCommit,
+      const report = publicBusinessResult({ plan, results, applicationCommit, buyInPhase,
         run: base.GITHUB_RUN_ID, attempt: base.GITHUB_RUN_ATTEMPT });
       writeFileSync(join(publicRoot, 'results.json'), JSON.stringify(report, null, 2));
       writeFileSync(join(publicRoot, 'summary.md'), publicFailureSummary(report.results));

@@ -5,6 +5,9 @@ const groupFields = ['group', 'locale', 'shard', 'filter', 'mode', 'animation',
   'animationPart', 'recordOnly', 'playwrightShard', 'label'];
 const elapsedFields = ['prepareMs', 'testMs', 'validateMs', 'cleanupMs', 'archiveMs'];
 const phases = new Set(['prepare', 'test', 'validate', 'cleanup', 'archive']);
+const buyInPhases = new Set(['guest', 'sign-in', 'inbox-prefetch', 'pending-open', 'pending-error',
+  'pending-retry-failure', 'pending-recovery', 'processed-open', 'processed-recovery',
+  'processed-refresh', 'processed-refresh-recovery', 'cleanup', 'complete']);
 
 function publicGroup(group) {
   return Object.fromEntries(groupFields.filter(key => Object.hasOwn(group, key))
@@ -15,12 +18,13 @@ export function publicBusinessPlan({ business, label, timeout, groups }) {
   return { business, label, timeout, groups: groups.map(publicGroup) };
 }
 
-export function publicBusinessResult({ plan, results, applicationCommit, run, attempt }) {
+export function publicBusinessResult({ plan, results, applicationCommit, run, attempt, buyInPhase }) {
   return {
     plan: publicBusinessPlan(plan), applicationCommit, run, attempt,
     results: results.map(result => ({
       group: publicGroup(result.group), status: result.status,
       errors: result.errors.filter(error => phases.has(error.phase)).map(({ phase }) => ({ phase })),
+      ...(result.group.shard === 'buy-in-message-retry' && buyInPhases.has(buyInPhase) ? { buyInPhase } : {}),
       ...Object.fromEntries(elapsedFields.filter(key => Number.isFinite(result[key]))
         .map(key => [key, result[key]])),
     })),
@@ -29,5 +33,6 @@ export function publicBusinessResult({ plan, results, applicationCommit, run, at
 
 export function publicFailureSummary(results) {
   return results.filter(result => result.status === 'failed').map(result =>
-    `- **${groupKey(result.group)}**：${result.errors.map(error => error.phase).join(', ')}`).join('\n');
+    `- **${groupKey(result.group)}**：${result.errors.map(error => error.phase).join(', ')}`
+    + (result.buyInPhase ? ` / MESSAGE-7604 阶段：${result.buyInPhase}` : '')).join('\n');
 }

@@ -1,7 +1,18 @@
 /** 用原生按键和手势验证带入通知在两类列表中的重试，并核对实际 HTTP 结果。 */
+import { writeFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { nativeTest } from './shared/register';
 import type { NativeCase } from './shared/case';
+
+type Phase = 'guest' | 'sign-in' | 'inbox-prefetch' | 'pending-open' | 'pending-error'
+  | 'pending-retry-failure' | 'pending-recovery' | 'processed-open' | 'processed-recovery'
+  | 'processed-refresh' | 'processed-refresh-recovery' | 'cleanup' | 'complete';
+
+/** 仅记录固定阶段名称，不写入账号、请求详情或错误正文。 */
+function markPhase(phase: Phase): void {
+  const target = process.env.IOS_BUY_IN_PHASE_FILE;
+  if (target) writeFileSync(target, phase, { mode: 0o600 });
+}
 
 const retryButton = 'buy-in-load-retry-button';
 const fullError = 'buy-in-load-error-full';
@@ -59,17 +70,22 @@ async function mockRequest(
 /** 从消息入口触发首次失败和再次失败，恢复真实请求后检查列表退出错误状态。 */
 async function verifyPendingRetry(ui: NativeCase): Promise<void> {
   // 消息页另有未处理列表预读取，先以合约一致的空列表完成该请求。
+  markPhase('inbox-prefetch');
   await mockRequest(ui, 'pending', 200, { ok: true, result: { applications: [], next_page: null } },
     () => ui.tap('message-tab'));
+  markPhase('pending-open');
   await mockRequest(ui, 'pending', retryableStatus, mockFailure, () => ui.tap('message-notification-item-buy-in'));
+  markPhase('pending-error');
   await ui.visible('game-buy-in-application-list-screen');
   await ui.visible(fullError);
   await ui.absent(emptyText);
 
+  markPhase('pending-retry-failure');
   await mockRequest(ui, 'pending', retryableStatus, mockFailure, () => ui.tap(retryButton));
   await ui.visible(fullError);
   await ui.enabled(retryButton, true);
 
+  markPhase('pending-recovery');
   const recovered = await ui.network.waitForResponse({
     method: 'GET', path: /^\/v10\/buy_in\/auditor\/[^/]+\/applications\/pending$/,
   }, () => ui.tap(retryButton));
@@ -83,15 +99,19 @@ async function verifyPendingRetry(ui: NativeCase): Promise<void> {
 /** 已处理列表先恢复成有数据状态，再验证刷新失败保留原记录并可重试。 */
 async function verifyProcessedRefresh(ui: NativeCase): Promise<void> {
   const applicant = { res: 'applicant-nickname-text', text: processedApplicant };
+  markPhase('processed-open');
   await mockRequest(ui, 'processed', retryableStatus, mockFailure, () => ui.tap('buy-in-processed-tab'));
   await ui.visible(fullError);
+  markPhase('processed-recovery');
   await mockRequest(ui, 'processed', 200, processedPage, () => ui.tap(retryButton));
   await ui.absent(fullError);
   await ui.visible(applicant);
 
+  markPhase('processed-refresh');
   await mockRequest(ui, 'processed', retryableStatus, mockFailure, () => ui.scroll('up'));
   await ui.visible(compactError);
   await ui.visible(applicant);
+  markPhase('processed-refresh-recovery');
   await mockRequest(ui, 'processed', 200, processedPage, () => ui.tap(retryButton));
   await ui.absent(compactError);
   await ui.visible(applicant);
@@ -103,8 +123,10 @@ if (process.env.IOS_FILTER?.includes('MESSAGE-7604')) {
     try {
       await verifyPendingRetry(ui);
       await verifyProcessedRefresh(ui);
+      markPhase('cleanup');
     } finally {
       await ui.network.clearRules();
     }
-  }, 'https://github.com/kevinanew/laiwan_react_native/issues/7604');
+    markPhase('complete');
+  }, 'https://github.com/kevinanew/laiwan_react_native/issues/7604', markPhase);
 }
