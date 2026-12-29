@@ -1,5 +1,6 @@
 /** 用真实原生手势验证带入通知失败、重试及分页，并核对对应 HTTP 请求。 */
 import { expect } from '@playwright/test';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { CapturedResponse, ObservedSession } from '../network-observer';
 import { nativeTest } from './shared/register';
 import type { NativeCase, Selector } from './shared/case';
@@ -13,6 +14,7 @@ const rowId = 'game-buy-in-application-item';
 const listId = 'game-buy-in-application-list';
 const applicant = { res: 'applicant-nickname-text', text: '带入验收玩家' };
 const nextPage = 'buy-in-retry-ios-next';
+const duplicateTapObservationMs = 600;
 // 429 避免 BaseApi 重发 5xx，将观测到的重试限定为用户操作。
 const retryableStatus = 429;
 const mockFailure = { ok: false, error: 'buy_in_unavailable' };
@@ -92,6 +94,8 @@ async function retryPendingWhileHeld(ui: NativeCase, session: ObservedSession): 
     expect(initial.requestCount).toBe(1);
     const { x, y, width, height } = (await ui.node(retryButton)).bounds;
     await ui.device.input.tap({ x: x + width / 2, y: y + height / 2 });
+    // 首个请求仍在途时，给重复点击可能产生的异步派发留出观察时间。
+    await delay(duplicateTapObservationMs);
     expect(await ui.network.heldResponse()).toEqual(initial);
     await ui.network.releaseHeldResponse(initial.sequence);
   });
