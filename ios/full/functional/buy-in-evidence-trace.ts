@@ -5,7 +5,9 @@ export type Phase = 'guest' | 'sign-in' | 'inbox-tap' | 'inbox-entry-visible'
   | 'pending-open-session' | 'pending-open-rule' | 'pending-open-tap' | 'pending-open-list-visible'
   | 'pending-open-response' | 'pending-open-assert' | 'pending-error'
   | 'pending-retry-failure' | 'pending-recovery' | 'processed-open' | 'processed-recovery'
-  | 'processed-refresh' | 'processed-refresh-recovery' | 'cleanup' | 'complete';
+  | 'processed-refresh' | 'processed-refresh-recovery' | 'pending-retry-held'
+  | 'pending-retry-duplicate-tap' | 'pending-retry-release' | 'processed-page-first'
+  | 'processed-page-scroll' | 'processed-page-retry' | 'processed-page-appended' | 'cleanup' | 'complete';
 
 type TouchDetails =
   | { kind: 'tap'; x: number; y: number }
@@ -20,9 +22,16 @@ export class BuyInEvidenceTrace {
     phase: Phase; actionAt: number; observedAt: number; sequence: number; method: 'GET';
     origin: string; path: string; status: number; mocked: boolean;
     ok: boolean; applicationCount: number | null; hasNextPage: boolean; matchesSignInSession: boolean;
+    requestFixtureCursor: string | null; responseFixtureCursor: string | null;
   }[] = [];
 
+  private heldRetryChecks: { at: number; sequence: number; before: number; after: number }[] = [];
+
   constructor(private readonly device: NativeDevice) {}
+
+  heldRetry(sequence: number, before: number, after: number): void {
+    this.heldRetryChecks.push({ at: performance.now(), sequence, before, after });
+  }
 
   async observeTouches(run: () => Promise<void>): Promise<void> {
     const { input } = this.device;
@@ -45,22 +54,27 @@ export class BuyInEvidenceTrace {
     this.touches.push({ ...details, phase, at, outcomeAt: performance.now() });
   }
 
-  response(tab: 'pending' | 'processed', actionAt: number, response: CapturedResponse, sessionKey: string): void {
+  response(tab: 'pending' | 'processed', actionAt: number, response: CapturedResponse, sessionKey: string,
+    fixtureCursor?: string): void {
     const applications = response.body?.result?.applications;
+    const url = new URL(response.url);
+    const responseCursor = response.body?.result?.next_page;
     this.responses.push({
       phase: this.phase, actionAt, observedAt: performance.now(), sequence: response.sequence, method: 'GET',
-      origin: new URL(response.url).origin, path: `/v10/buy_in/auditor/{userId}/applications/${tab}`,
+      origin: url.origin, path: `/v10/buy_in/auditor/{userId}/applications/${tab}`,
       status: response.status, mocked: response.mocked, ok: response.body?.ok === true,
       matchesSignInSession: response.session === sessionKey,
       applicationCount: Array.isArray(applications) ? applications.length : null,
-      hasNextPage: Boolean(response.body?.result?.next_page),
+      hasNextPage: Boolean(responseCursor),
+      requestFixtureCursor: fixtureCursor && url.searchParams.get('next_page') === fixtureCursor ? fixtureCursor : null,
+      responseFixtureCursor: fixtureCursor && responseCursor === fixtureCursor ? fixtureCursor : null,
     });
   }
 
   metadata(video: MovieTiming): Buffer {
     return Buffer.from(JSON.stringify({
       screen: this.device.screenSize, clockOrigin: performance.timeOrigin,
-      video, touches: this.touches, responses: this.responses,
+      video, touches: this.touches, responses: this.responses, heldRetryChecks: this.heldRetryChecks,
     }, null, 2));
   }
 }

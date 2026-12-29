@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import unittest
@@ -101,3 +102,61 @@ class ObserverTests(unittest.TestCase):
             request.request.content = b'{"method":"GET","path":"/one","status":200,"body":{},"times":0}'
             observer.control(request)
             self.assertEqual(request.response.status_code, 400)
+
+
+class HeldResponseTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.observer = NetworkObserver()
+        self.path = '/v10/buy_in/auditor/test-user/applications/pending'
+        self.rule = {'method': 'GET', 'path': self.path, 'status': 429, 'body': {'ok': False}, 'hold': True}
+
+    async def test_only_matching_request_waits_and_duplicates_count_before_release(self):
+        observer = self.observer
+        self.assertEqual(observer.command('respond', self.rule)[0], 200)
+        self.assertEqual(observer.command('respond', self.rule)[0], 400)
+        for request in (flow('/different'), flow(self.path, 'POST')):
+            observer.request(request)
+            self.assertFalse(observer.override(request))
+        self.assertEqual(observer.command('held', {}), (200, {'held': None}))
+
+        request = flow(self.path)
+        observer.request(request)
+        self.assertTrue(observer.override(request))
+        sequence = request.metadata['ios_sequence']
+        found = asyncio.create_task(observer.wait_for_override(request))
+        await asyncio.sleep(0)
+        self.assertFalse(found.done())
+        self.assertEqual(observer.command('held', {}), (200, {'held': {'sequence': sequence, 'requestCount': 1}}))
+
+        other = flow('/different')
+        observer.request(other)
+        await observer.wait_for_override(other)
+        self.assertEqual(observer.command('held', {})[1]['held']['requestCount'], 1)
+        duplicate = flow(self.path)
+        observer.request(duplicate)
+        self.assertFalse(observer.override(duplicate))
+        self.assertEqual(observer.command('held', {})[1]['held']['requestCount'], 2)
+        self.assertEqual(observer.command('release', {'sequence': sequence + 1})[0], 409)
+        self.assertEqual(observer.command('release', {'sequence': sequence})[0], 200)
+        await asyncio.wait_for(found, timeout=1)
+        self.assertEqual(request.response.status_code, 429)
+        self.assertEqual(observer.command('held', {}), (200, {'held': None}))
+
+    async def test_hold_is_bounded_and_clear_rules_releases_it(self):
+        observer = self.observer
+        for immediate_clear in (True, False):
+            self.assertEqual(observer.command('respond', self.rule)[0], 200)
+            request = flow(self.path)
+            observer.request(request)
+            self.assertTrue(observer.override(request))
+            with patch('network_observer.HOLD_TIMEOUT_SECONDS', 0.005):
+                found = asyncio.create_task(observer.wait_for_override(request))
+                if immediate_clear:
+                    observer.command('clear-rules', {})
+                await asyncio.wait_for(found, timeout=1)
+            self.assertEqual(observer.command('held', {}), (200, {'held': None}))
+            self.assertEqual(request.response.status_code, 429)
+
+    def test_rejects_multiple_uses_wrong_verb_and_nonboolean_hold(self):
+        for malformed in ({'times': 2}, {'method': 'POST'}, {'hold': 'true'}):
+            self.assertEqual(self.observer.command('respond', {**self.rule, **malformed})[0], 400)

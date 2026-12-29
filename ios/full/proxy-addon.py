@@ -225,6 +225,7 @@ class IosVisualProxy:
                                                    {'Content-Type': 'application/json'})
                 return
             if is_staging(flow.request.host) and self.observer.override(flow):
+                await self.observer.wait_for_override(flow)
                 return
             if self.functional:
                 path = urlsplit(flow.request.path).path

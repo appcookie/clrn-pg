@@ -8,6 +8,7 @@ export type CapturedResponse = {
 };
 export type ResponseMatch = { method?: string; path: string | RegExp; after?: number;
   session?: string; timeoutMs?: number };
+type HeldResponse = { sequence: number; requestCount: number };
 export type ObservedSession = { key: string; userId: string; username: string;
   deviceId: string; authorization: string; origin: string };
 export type RoomCreationAttempt = { sequence: number; completed: boolean; status: number | null; ok: boolean | null;
@@ -47,8 +48,16 @@ export class NetworkObserver {
     return (await this.proxy.command<{ attempts: RoomCreationAttempt[] }>('native/observer/room-creation',
       { after })).attempts;
   }
-  async respond(rule: { method: string; path: string; status: number; body: unknown; session?: string; times?: number }): Promise<void> {
+  /** hold 仅供明确的测试规则使用，代理在释放或超时后继续发送预设响应。 */
+  async respond(rule: { method: string; path: string; status: number; body: unknown; session?: string;
+    times?: number; hold?: boolean }): Promise<void> {
     await this.proxy.command('native/observer/respond', { ...rule, method: rule.method.toUpperCase() });
+  }
+  async heldResponse(): Promise<HeldResponse | null> {
+    return (await this.proxy.command<{ held: HeldResponse | null }>('native/observer/held')).held;
+  }
+  async releaseHeldResponse(sequence: number): Promise<void> {
+    await this.proxy.command('native/observer/release', { sequence });
   }
   async clearRules(): Promise<void> { await this.proxy.command('native/observer/clear-rules', {}); }
   async clear(): Promise<void> { await this.proxy.command('native/observer/clear', {}); }

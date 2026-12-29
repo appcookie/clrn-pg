@@ -1,4 +1,5 @@
 """仅内存的原生网络观测与精确故障接口；凭据不进入流量文件或诊断日志。"""
+import asyncio
 import json
 import os
 from collections import deque
@@ -7,6 +8,7 @@ from mitmproxy import http
 from http_failure import outcome, utc_now
 
 LOGIN = '/public/v10/user/login/username/password'
+HOLD_TIMEOUT_SECONDS = 8
 
 
 def parsed(content):
@@ -32,6 +34,7 @@ class NetworkObserver:
         self.sessions = {}
         self.authorizations = {}
         self.rules = []
+        self.held = None
         self.room_creation_attempts = deque(maxlen=20)
 
     def request(self, flow):
@@ -39,7 +42,10 @@ class NetworkObserver:
         flow.metadata['ios_sequence'] = self.sequence
         flow.metadata['ios_request_body'] = without_passwords(parsed(flow.request.content))
         flow.metadata['ios_session'] = self.authorizations.get(flow.request.headers.get('Authorization', ''))
-        if flow.request.method == 'POST' and urlsplit(flow.request.path).path == '/v3/pay_action/do':
+        path = urlsplit(flow.request.path).path
+        if self.held and (flow.request.method, path) == self.held['match']:
+            self.held['requestCount'] += 1
+        if flow.request.method == 'POST' and path == '/v3/pay_action/do':
             attempt = {'sequence': self.sequence, 'completed': False, 'status': None, 'ok': None,
                        'method': 'POST', 'path': '/v3/pay_action/do', 'requestAtUtc': utc_now()}
             flow.metadata['ios_room_creation_attempt'] = attempt
@@ -87,8 +93,37 @@ class NetworkObserver:
                 self.rules.remove(rule)
             flow.response = http.Response.make(rule['status'], json.dumps(rule['body']).encode(),
                 {'Content-Type': 'application/json'})
+            if rule.get('hold'):
+                self.held = {'sequence': flow.metadata['ios_sequence'], 'match': (flow.request.method, path),
+                             'requestCount': 1, 'release': asyncio.Event()}
             return True
         return False
+
+    async def wait_for_override(self, flow):
+        # 只有当前精确规则的请求异步等待，其他流量和控制接口照常处理。
+        held = self.held
+        if not held or held['sequence'] != flow.metadata['ios_sequence']:
+            return
+        try:
+            await asyncio.wait_for(held['release'].wait(), timeout=HOLD_TIMEOUT_SECONDS)
+        except TimeoutError:
+            pass
+        finally:
+            self.held = None
+
+    def hold_command(self, endpoint, data):
+        held = self.held
+        if endpoint == 'held':
+            return 200, {'held': {key: held[key] for key in ('sequence', 'requestCount')} if held else None}
+        if not held or data.get('sequence') != held['sequence'] or held['release'].is_set():
+            return 409, {'error': 'No matching response held'}
+        held['release'].set()
+        return 200, {'released': True}
+
+    def clear_rules(self):
+        self.rules.clear()
+        if self.held:
+            self.held['release'].set()
 
     def control(self, flow):
         path = urlsplit(flow.request.path).path
@@ -102,6 +137,8 @@ class NetworkObserver:
         return True
 
     def command(self, endpoint, data):
+        if endpoint in ('held', 'release'):
+            return self.hold_command(endpoint, data)
         status = 200
         if endpoint == 'mark':
             result = {'sequence': self.sequence}
@@ -112,17 +149,9 @@ class NetworkObserver:
         elif endpoint == 'room-creation':
             status, result = self.since(data, self.room_creation_attempts, 'attempts')
         elif endpoint == 'respond':
-            if (data.get('method') not in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
-                    or not isinstance(data.get('path'), str) or not data['path'].startswith('/')
-                    or not isinstance(data.get('status'), int) or not 100 <= data['status'] <= 599
-                    or not isinstance(data.get('times', 1), int) or not 1 <= data.get('times', 1) <= 100
-                    or 'body' not in data):
-                status, result = 400, {'error': 'Invalid response rule'}
-            else:
-                self.rules.append({**data, 'remaining': data.get('times', 1)})
-                result = {'rules': len(self.rules)}
+            return self.add_rule(data)
         elif endpoint == 'clear-rules':
-            self.rules.clear()
+            self.clear_rules()
             result = {'ok': True}
         elif endpoint == 'clear':
             self.events.clear()
@@ -133,6 +162,20 @@ class NetworkObserver:
         else:
             status, result = 404, {'error': 'Unknown observer command'}
         return status, result
+
+    def add_rule(self, data):
+        hold = data.get('hold', False)
+        times = data.get('times', 1)
+        if (data.get('method') not in ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
+                or not isinstance(data.get('path'), str) or not data['path'].startswith('/')
+                or not isinstance(data.get('status'), int) or not 100 <= data['status'] <= 599
+                or not isinstance(times, int) or not 1 <= times <= 100
+                or not isinstance(hold, bool) or 'body' not in data):
+            return 400, {'error': 'Invalid response rule'}
+        if hold and (data['method'] != 'GET' or times != 1 or self.held or any(rule.get('hold') for rule in self.rules)):
+            return 400, {'error': 'Only one held GET is allowed'}
+        self.rules.append({**data, 'remaining': times})
+        return 200, {'rules': len(self.rules)}
 
     def events_since(self, data):
         status, result = self.since(data, self.events, 'events')
@@ -151,5 +194,5 @@ class NetworkObserver:
         self.events.clear()
         self.sessions.clear()
         self.authorizations.clear()
-        self.rules.clear()
+        self.clear_rules()
         self.room_creation_attempts.clear()
