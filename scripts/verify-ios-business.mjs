@@ -3,10 +3,12 @@ import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { assertGroupsPassed } from './ios-ci-groups.mjs';
+import { publicBusinessPlan } from './ios-ci-public.mjs';
 
 export function verifyBusinessResults(matrix, reports, run, attempt) {
   if (!matrix.include.length || matrix.include.length !== reports.length) throw new Error('业务结果数量与计划不一致');
-  for (const plan of matrix.include) {
+  for (const privatePlan of matrix.include) {
+    const plan = publicBusinessPlan(privatePlan);
     const matches = reports.filter(report => report.plan.business === plan.business);
     if (matches.length !== 1) throw new Error(`缺少或重复业务结果：${plan.business}`);
     const report = matches[0];

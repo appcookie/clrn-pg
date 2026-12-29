@@ -4,6 +4,7 @@ import { readFileSync, mkdtempSync, writeFileSync, existsSync, rmSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { spawnSync } from 'node:child_process';
 import { bundleIosMatrix, groupKey } from './ios-ci-plan.mjs';
 import { iosAccountMatrix, ciAccounts } from './ci-accounts.mjs';
 import { executeIosGroups, assertGroupsPassed } from './ios-ci-groups.mjs';
@@ -11,6 +12,7 @@ import { groupEnvironment, fullTestArgs, validateCompletedReport } from './ios-c
 import { verifyBusinessResults } from './verify-ios-business.mjs';
 import { runCiCommand } from './ios-ci-command.mjs';
 import { jobTiming } from './ios-ci-timing.mjs';
+import { publicBusinessResult, publicFailureSummary } from './ios-ci-public.mjs';
 
 const withoutAccount = entry => { const { account, ...rest } = entry; return rest; };
 const groups = [{ label: 'first', group: 'guest' }, { label: 'second', group: 'texas' }];
@@ -110,8 +112,8 @@ test('取消、意外跳过、未完成、缺失或错组都不能通过', async
 
 test('总门禁核对每个业务和分组身份及运行来源，拒绝前轮结果、漏组与重复结果', () => {
   const matrix = bundleIosMatrix(iosAccountMatrix('123', 'pr', 'all', ciAccounts), '123', ciAccounts, true);
-  const reports = matrix.include.map(plan => ({ plan, run: '123', attempt: '2',
-    results: plan.groups.map(group => ({ group, status: 'passed' })) }));
+  const reports = matrix.include.map(plan => publicBusinessResult({ plan, run: '123', attempt: '2',
+    results: plan.groups.map(group => ({ group, status: 'passed', errors: [] })) }));
   assert.doesNotThrow(() => verifyBusinessResults(matrix, reports, '123', '2'));
   assert.throws(() => verifyBusinessResults(matrix, reports, '124', '2'));
   assert.throws(() => verifyBusinessResults(matrix, reports, '123', '1'));
@@ -121,6 +123,36 @@ test('总门禁核对每个业务和分组身份及运行来源，拒绝前轮�
   const missing = structuredClone(reports);
   missing[0].results.pop();
   assert.throws(() => verifyBusinessResults(matrix, missing, '123', '2'));
+  const changedFilter = structuredClone(reports);
+  changedFilter[0].plan.groups[0].filter = 'different test';
+  assert.throws(() => verifyBusinessResults(matrix, changedFilter, '123', '2'));
+});
+
+test('公开业务产物和失败摘要仅保留选定字段，原始错误与账号仍在内部记录', async () => {
+  const marker = 'SyntheticLoginInput';
+  const group = { group: 'functional', locale: 'en', shard: 'buy-in-message-retry', account: marker };
+  const plan = { business: 'app', label: 'App', timeout: 30, groups: [group], account: marker };
+  const { hooks } = fixture({ test: async () => { throw new Error(marker); } });
+  const results = await executeIosGroups([group], hooks);
+  const report = publicBusinessResult({ plan, results, run: '123', attempt: '1' });
+  assert.match(JSON.stringify(results), new RegExp(marker));
+  assert.ok(!JSON.stringify(report).includes(marker));
+  assert.deepEqual(report.results[0].errors, [{ phase: 'test' }]);
+  assert.equal(publicFailureSummary(report.results), '- **functional-en-buy-in-message-retry**：test');
+  assert.throws(() => verifyBusinessResults({ include: [plan] }, [report], '123', '1'));
+});
+
+test('Actions 外层进程不会收到测试子进程的 stdout 或 stderr', () => {
+  const marker = 'SyntheticChildLoginInput';
+  const commandModule = new URL('./ios-ci-command.mjs', import.meta.url);
+  const childSource = 'console.log(process.argv[1]); console.error(process.argv[1]);';
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import { runCiCommand } from ${JSON.stringify(commandModule.href)};
+     await runCiCommand(process.execPath, ['-e', ${JSON.stringify(childSource)}, process.argv[1]], process.env);`,
+    marker], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, '');
 });
 
 test('分组进程显式切换语言、模式、账号，游客和Staging不会继承登录凭据', () => {
@@ -237,6 +269,10 @@ test('自动工作流仅一个Mac矩阵入口，Staging不再自动申请Mac，�
   assert.match(workflow, /'iOS Staging diagnostics' \|\| 'simulator'/);
   assert.match(workflow, /IOS_INCLUDE_STAGING: \$\{\{ github.event_name != 'workflow_dispatch' \}\}/);
   assert.match(workflow, /run: node scripts\/verify-ios-business.mjs/);
+  const uploads = workflow.split('uses: actions/upload-artifact@v4').slice(1);
+  assert.equal(uploads.length, 1);
+  assert.match(uploads[0], /ios\/artifacts\/public-business\/.*\/results\.json/);
+  assert.doesNotMatch(uploads[0].split('      - name:')[0], /full-report|full-results|ios\/artifacts\/business/);
   assert.equal((workflow.match(/npx appium driver install/g) || []).length, 1);
 });
 
