@@ -2,6 +2,7 @@
 import { expect } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { CapturedResponse, ObservedSession } from '../network-observer';
+import { markBuyInPhase } from '../buy-in-phase.mjs';
 import { nativeTest } from './shared/register';
 import type { NativeCase, Selector } from './shared/case';
 
@@ -78,6 +79,7 @@ async function mockFirstPage(
   const request = listRequest(session, tab);
   await ui.network.respond({ ...request, status, body });
   const response = await ui.network.waitForResponse(request, action);
+  if (tab === 'pending') markBuyInPhase('pending-open-assert');
   assertMocked(session, response, status, null);
 }
 
@@ -87,16 +89,19 @@ async function retryPendingWhileHeld(ui: NativeCase, session: ObservedSession): 
   const after = await ui.network.mark();
   await ui.network.respond({ ...request, status: retryableStatus, body: mockFailure, hold: true });
   const response = await ui.network.waitForResponse({ ...request, after }, async () => {
+    markBuyInPhase('pending-retry-held');
     await ui.tap(retryButton);
     await ui.enabled(retryButton, false);
     const initial = await ui.network.heldResponse();
     if (!initial) throw new Error('首次带入消息重试没有保持在途。');
     expect(initial.requestCount).toBe(1);
+    markBuyInPhase('pending-retry-duplicate-tap');
     const { x, y, width, height } = (await ui.node(retryButton)).bounds;
     await ui.device.input.tap({ x: x + width / 2, y: y + height / 2 });
     // 首个请求仍在途时，给重复点击可能产生的异步派发留出观察时间。
     await delay(duplicateTapObservationMs);
     expect(await ui.network.heldResponse()).toEqual(initial);
+    markBuyInPhase('pending-retry-release');
     await ui.network.releaseHeldResponse(initial.sequence);
   });
   assertMocked(session, response, retryableStatus, null);
@@ -106,16 +111,24 @@ async function retryPendingWhileHeld(ui: NativeCase, session: ObservedSession): 
 /** 从消息入口触发首次失败、等待期间防重复、第二次失败及真实恢复。 */
 async function verifyPendingRetry(ui: NativeCase): Promise<ObservedSession> {
   // 消息页后台同步不阻断带入入口，只有打开真实列表时才注入错误。
+  markBuyInPhase('inbox-tap');
   await ui.tap('message-tab');
+  markBuyInPhase('inbox-entry-visible');
   await ui.visible('message-notification-item-buy-in');
+  markBuyInPhase('pending-open-session');
   const verified = ui.requiredSession();
   const session = (await ui.network.sessions()).find(candidate =>
     candidate.userId === verified.userId && candidate.authorization === verified.authorization);
   if (!session) throw new Error('代理未观测到本轮已验证的登录会话。');
+  markBuyInPhase('pending-open-rule');
   await mockFirstPage(ui, session, 'pending', retryableStatus, mockFailure, async () => {
+    markBuyInPhase('pending-open-tap');
     await ui.tap('message-notification-item-buy-in');
+    markBuyInPhase('pending-open-list-visible');
     await ui.visible('game-buy-in-application-list-screen');
+    markBuyInPhase('pending-open-response');
   });
+  markBuyInPhase('pending-error');
   await ui.visible(fullError);
   await ui.absent(emptyText);
 
@@ -123,6 +136,7 @@ async function verifyPendingRetry(ui: NativeCase): Promise<ObservedSession> {
   await ui.visible(fullError);
   await ui.enabled(retryButton, true);
 
+  markBuyInPhase('pending-recovery');
   const recovered = await ui.network.waitForResponse(listRequest(session, 'pending'), () => ui.tap(retryButton));
   expectSession(session, recovered);
   expect(recovered).toMatchObject({ status: 200, mocked: false, body: { ok: true } });
@@ -145,15 +159,19 @@ async function pullDownFromRow(ui: NativeCase): Promise<void> {
 
 /** 已处理列表恢复后，下拉刷新失败应继续显示原数据与紧凑重试入口。 */
 async function verifyProcessedRefresh(ui: NativeCase, session: ObservedSession): Promise<void> {
+  markBuyInPhase('processed-open');
   await mockFirstPage(ui, session, 'processed', retryableStatus, mockFailure, () => ui.tap('buy-in-processed-tab'));
   await ui.visible(fullError);
+  markBuyInPhase('processed-recovery');
   await mockFirstPage(ui, session, 'processed', 200, processedPage, () => ui.tap(retryButton));
   await ui.absent(fullError);
   await ui.visible(applicant);
 
+  markBuyInPhase('processed-refresh');
   await mockFirstPage(ui, session, 'processed', retryableStatus, mockFailure, () => pullDownFromRow(ui));
   await ui.visible(compactError);
   await ui.visible(applicant);
+  markBuyInPhase('processed-refresh-recovery');
   await mockFirstPage(ui, session, 'processed', 200, processedPage, () => ui.tap(retryButton));
   await ui.absent(compactError);
   await ui.visible(applicant);
@@ -169,6 +187,7 @@ async function scrollTo(ui: NativeCase, selector: string | Selector, direction: 
 
 /** 先装载 12 条，下一页失败后保持原数据，重试原游标并追加 3 条。 */
 async function verifyPaginationRetry(ui: NativeCase, session: ObservedSession): Promise<void> {
+  markBuyInPhase('processed-page-first');
   const request = listRequest(session, 'processed');
   const after = await ui.network.mark();
   const firstPage = pageFixture(1, 12, nextPage);
@@ -179,6 +198,7 @@ async function verifyPaginationRetry(ui: NativeCase, session: ObservedSession): 
   assertMocked(session, first, 200, null);
   await ui.visible(pageRow(1));
 
+  markBuyInPhase('processed-page-scroll');
   const failed = await ui.network.waitForResponse({ ...request, after: first.sequence },
     () => scrollTo(ui, compactError, 'down'));
   assertMocked(session, failed, retryableStatus, nextPage);
@@ -186,10 +206,12 @@ async function verifyPaginationRetry(ui: NativeCase, session: ObservedSession): 
   await ui.count(pageRow(12), 1);
   await ui.absent(emptyText);
 
+  markBuyInPhase('processed-page-retry');
   const finalPage = pageFixture(13, 3, null);
   await ui.network.respond({ ...request, status: 200, body: finalPage });
   const recovered = await ui.network.waitForResponse({ ...request, after: failed.sequence }, () => ui.tap(retryButton));
   assertMocked(session, recovered, 200, nextPage);
+  markBuyInPhase('processed-page-appended');
   await ui.absent(compactError);
   for (const number of [13, 14, 15]) {
     await scrollTo(ui, pageRow(number), 'down');
@@ -212,8 +234,10 @@ if (process.env.IOS_FILTER?.includes('MESSAGE-7604')) {
       const session = await verifyPendingRetry(ui);
       await verifyProcessedRefresh(ui, session);
       await verifyPaginationRetry(ui, session);
+      markBuyInPhase('cleanup');
     } finally {
       await ui.network.clearRules();
     }
-  }, 'https://github.com/kevinanew/laiwan_react_native/issues/7604');
+    markBuyInPhase('complete');
+  }, 'https://github.com/kevinanew/laiwan_react_native/issues/7604', markBuyInPhase);
 }

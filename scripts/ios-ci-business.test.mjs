@@ -134,12 +134,19 @@ test('公开业务产物和失败摘要仅保留选定字段，原始错误与�
   const plan = { business: 'app', label: 'App', timeout: 30, groups: [group], account: marker };
   const { hooks } = fixture({ test: async () => { throw new Error(marker); } });
   const results = await executeIosGroups([group], hooks);
-  const report = publicBusinessResult({ plan, results, run: '123', attempt: '1' });
+  const input = { plan, results, run: '123', attempt: '1' };
+  const report = publicBusinessResult({ ...input, buyInPhase: marker });
   assert.match(JSON.stringify(results), new RegExp(marker));
   assert.ok(!JSON.stringify(report).includes(marker));
   assert.deepEqual(report.results[0].errors, [{ phase: 'test' }]);
   assert.equal(publicFailureSummary(report.results), '- **functional-en-buy-in-message-retry**：test');
   assert.throws(() => verifyBusinessResults({ include: [plan] }, [report], '123', '1'));
+  const phaseReport = publicBusinessResult({ ...input, buyInPhase: 'sign-in', results: [
+    ...results, { ...results[0], group: { ...group, shard: 'other' } },
+  ] });
+  assert.equal(phaseReport.results[0].buyInPhase, 'sign-in');
+  assert.ok(!Object.hasOwn(phaseReport.results[1], 'buyInPhase'));
+  assert.match(publicFailureSummary(phaseReport.results), /MESSAGE-7604 阶段：sign-in/);
 });
 
 test('Actions 外层进程不会收到测试子进程的 stdout 或 stderr', () => {

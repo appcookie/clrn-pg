@@ -8,6 +8,7 @@ import { launchApplication, waitForHall } from './device';
 import { withIosProxy } from './proxy';
 import { selectLanguage } from './navigation';
 import { captureFailure, safeNativeTree, safeFailureScreenshot } from './diagnostics';
+import { markBuyInPhase } from './buy-in-phase.mjs';
 export const locale = process.env.IOS_LOCALE || 'en';
 export const test = base.extend<{}, {
   application: { device: NativeDevice; signedIn: boolean; proxy: Mitmproxy };
@@ -17,14 +18,19 @@ export const test = base.extend<{}, {
   clubRoomsPopulated: [false, { scope: 'worker', option: true }],
   application: [async ({ clubRoomsPopulated }, use, workerInfo) => {
     if (!process.env.IOS_GROUP || process.env.IOS_GROUP === 'all') throw new Error('原生执行必须指定IOS_GROUP；all只用于收集清单，CI会按组拆分以隔离真实网络与视觉夹具。');
+    markBuyInPhase('proxy-start');
     await withIosProxy(async proxy => {
+      markBuyInPhase('app-launch');
       const device = await launchApplication();
       let ready = false;
       try {
+        markBuyInPhase('hall-wait');
         await waitForHall(device);
+        markBuyInPhase('locale-select');
         await selectLanguage(device, locale);
         if (clubRoomsPopulated) await proxy.command('native/club-rooms', { active: true });
         ready = true;
+        markBuyInPhase('fixture-ready');
         await use({ device, signedIn: false, proxy });
       } catch (error) {
         if (!ready) {

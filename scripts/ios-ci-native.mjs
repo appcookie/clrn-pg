@@ -6,6 +6,7 @@ import { selectScenarios } from '../ios/scenarios.mjs';
 import { applicationId } from '../ios/release.mjs';
 import { restoreSystemProxy, assertHostedRunner } from '../ios/full/system-proxy.mjs';
 import { reportSpecs } from '../ios/full/guest-screenshot-contract.mjs';
+import { markBuyInPhase, publicBuyInPhase } from '../ios/full/buy-in-phase.mjs';
 import { ciAccountCredentials } from './ci-accounts.mjs';
 import { groupKey } from './ios-ci-plan.mjs';
 import { runCiCommand } from './ios-ci-command.mjs';
@@ -21,7 +22,7 @@ export function groupEnvironment(group, base) {
     IOS_ANIMATION_RECORD_ONLY: group.recordOnly ? '1' : '0',
     ANIMATION_CASE: group.animation || '', ANIMATION_PART: group.animationPart || '',
     CLRN_CI_ACCOUNT: group.account };
-  for (const key of [...credentialKeys, 'CLRN_IOS_CI_TEST_ACCOUNTS', 'GITHUB_ENV']) delete env[key];
+  for (const key of [...credentialKeys, 'CLRN_IOS_CI_TEST_ACCOUNTS', 'GITHUB_ENV', 'IOS_BUY_IN_PHASE_FILE']) delete env[key];
   return env;
 }
 
@@ -69,6 +70,7 @@ export function nativeHooks(plan, base, signal) {
   const buildCommit = readJson('ios/artifacts/release/build-info.json').applicationCommit;
   if (typeof buildCommit === 'string' && /^[a-f0-9]{40}$/.test(buildCommit)) applicationCommit = buildCommit;
   let env;
+  let buyInPhase;
   const run = (command, args, cancellable = true) => runCiCommand(command, args, env, cancellable ? signal : undefined);
   const node = (script, args = []) => run(process.execPath, [script, ...args]);
   return {
@@ -97,7 +99,18 @@ export function nativeHooks(plan, base, signal) {
       } finally { rmSync(file, { force: true }); }
     },
     async test(group) {
-      await run('npm', group.group === 'staging' ? ['run', 'test:ios'] : fullTestArgs(group));
+      const args = group.group === 'staging' ? ['run', 'test:ios'] : fullTestArgs(group);
+      if (group.shard !== 'buy-in-message-retry') return run('npm', args);
+      const file = join(base.RUNNER_TEMP, 'clrn-buy-in-retry-phase');
+      env.IOS_BUY_IN_PHASE_FILE = file;
+      markBuyInPhase('playwright-start', file);
+      try {
+        await run('npm', args);
+      } finally {
+        if (existsSync(file)) buyInPhase = publicBuyInPhase(readFileSync(file, 'utf8'));
+        rmSync(file, { force: true });
+        delete env.IOS_BUY_IN_PHASE_FILE;
+      }
     },
     async validate(group) {
       if (group.group === 'staging') return validateStagingReport(readJson('ios/artifacts/results/report.json'), group.filter);
@@ -118,7 +131,7 @@ export function nativeHooks(plan, base, signal) {
     async save(results) {
       writeFileSync(join(root, 'results.json'), JSON.stringify({ plan, results, applicationId,
         run: base.GITHUB_RUN_ID, attempt: base.GITHUB_RUN_ATTEMPT }, null, 2));
-      const report = publicBusinessResult({ plan, results, applicationCommit,
+      const report = publicBusinessResult({ plan, results, applicationCommit, buyInPhase,
         run: base.GITHUB_RUN_ID, attempt: base.GITHUB_RUN_ATTEMPT });
       writeFileSync(join(publicRoot, 'results.json'), JSON.stringify(report, null, 2));
       writeFileSync(join(publicRoot, 'summary.md'), publicFailureSummary(report.results));
