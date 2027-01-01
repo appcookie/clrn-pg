@@ -12,7 +12,7 @@ import { launchArtworkTemplate } from '../launch-artwork';
 import { frameColorDistance } from '../animation-transition';
 import { baselinePath } from '../baseline-path.mjs';
 import { readFileSync } from 'node:fs';
-import { launchConnectionDiagnosticCapture } from '../connection-diagnostic-stream';
+import { launchConnectionDiagnosticCapture } from '../connection-diagnostic-capture';
 import type { NativeDevice } from '../native-device';
 
 const locale = process.env.IOS_LOCALE || 'en';
