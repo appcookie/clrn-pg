@@ -6,15 +6,15 @@ import { expect, type TestInfo } from '@playwright/test';
 import { readVerifiedBuild } from '../release.mjs';
 import { assertNativeProbeFailure, assertNativeSelection, diagnosticPrefix, parseConnectionEvent, type NativeConnectionEvent } from './connection-diagnostic-log';
 
-/** 在冷启动前订阅 info 日志；这类日志不保证可在运行结束后回读。
+/** 在冷启动前订阅应用专用桥的默认级别统一日志，并实时保留安全事件。
  * @param udid - 当前测试专用的 Simulator UUID。
  */
 export async function startConnectionDiagnosticStream(udid: string) {
   const { version, applicationBuildNumber } = readVerifiedBuild();
   const build = `${version}+${applicationBuildNumber}`;
   // 统一日志在管道中会缓冲启动消息，PTY 让就绪提示和各行立即到达；/dev/null 不另存原始日志。
-  const child = spawn('/usr/bin/script', ['-q', '/dev/null', 'xcrun', 'simctl', 'spawn', udid, 'log', 'stream', '--level', 'info', '--style', 'compact',
-    '--predicate', `process == "laiwanreactnative" AND eventMessage BEGINSWITH "${diagnosticPrefix}"`],
+  const child = spawn('/usr/bin/script', ['-q', '/dev/null', 'xcrun', 'simctl', 'spawn', udid, 'log', 'stream', '--level', 'default', '--style', 'compact',
+    '--predicate', `process == "laiwanreactnative" AND subsystem == "com.laiwan.connection-diagnostics" AND eventMessage CONTAINS "${diagnosticPrefix}"`],
   { stdio: ['ignore', 'pipe', 'ignore'] });
   const lines = createInterface({ input: child.stdout });
   const events: NativeConnectionEvent[] = [];
