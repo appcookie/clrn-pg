@@ -2284,36 +2284,6 @@
   },
   {
     "tool": "eslint",
-    "file": "ios/full/tests/launch-branding.spec.ts",
-    "line": 20,
-    "column": 40,
-    "rule": "complexity",
-    "message": "Async arrow function has a complexity of 16. Maximum allowed is 10.",
-    "anchor": "09307c65d86734574739e4ccc80da9366284e9a3654eb1d90859c522ee9afb65",
-    "reason": "基线已有复杂函数；保留现有断言及业务流程，待对应功能迁移时消除。"
-  },
-  {
-    "tool": "eslint",
-    "file": "ios/full/tests/launch-branding.spec.ts",
-    "line": 72,
-    "column": 13,
-    "rule": "max-depth",
-    "message": "Blocks are nested too deeply (4). Maximum allowed is 3.",
-    "anchor": "03d9aba6351173e5f8c479f3e786247afca28bd814dd42e6477fa51b48c9fe36",
-    "reason": "基线已有嵌套；保留原检查路径，待对应功能迁移时消除。"
-  },
-  {
-    "tool": "eslint",
-    "file": "ios/full/tests/launch-branding.spec.ts",
-    "line": 77,
-    "column": 15,
-    "rule": "max-depth",
-    "message": "Blocks are nested too deeply (5). Maximum allowed is 3.",
-    "anchor": "905fa9a6339fd69530ba160673957bb58d122e62f74644e2816ef82ef0614807",
-    "reason": "基线已有嵌套；保留原检查路径，待对应功能迁移时消除。"
-  },
-  {
-    "tool": "eslint",
     "file": "ios/full/tests/records.spec.ts",
     "line": 104,
     "column": 13,
