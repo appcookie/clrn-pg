@@ -109,10 +109,17 @@ if (enabled('guest', 'en')) test('launch branding independently fades in while r
       if (animationRecordOnly) {
         await device.terminate(); await device.home(); await delay(1000);
         const trace = launchAnimationCandidate() ? await prepareLaunchAnimationTrace(device) : undefined;
+        if (trace) await proxy.command('android/launch-network', { hold: true });
         await recordNativeVideoFrames(device, 'independent-launch-branding-enter',
           { x: 0, y: 0, ...device.screenSize }, () => device.launch(), info, 7000);
         await device.wait({ res: 'staging-confirmation-input' });
-        if (trace) await assertLaunchAnimationDiagnostics(device, trace, info);
+        if (trace) {
+          await expect.poll(async () => {
+            const network = await proxy.command<{ holding: boolean; requested: number }>('android/launch-network');
+            return network.holding && network.requested > 0;
+          }, { timeout: 30_000, message: '品牌动画完成时实际启动健康检查请求应处于暂缓状态。' }).toBe(true);
+          await assertLaunchAnimationDiagnostics(device, trace, info);
+        }
         return;
       }
       const captured = await captureBrandFadeWithSamplingRecapture(async attempt => {
