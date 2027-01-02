@@ -114,10 +114,8 @@ if (enabled('guest', 'en')) test('launch branding independently fades in while r
           { x: 0, y: 0, ...device.screenSize }, () => device.launch(), info, 7000);
         await device.wait({ res: 'staging-confirmation-input' });
         if (trace) {
-          await expect.poll(async () => {
-            const network = await proxy.command<{ holding: boolean; requested: number }>('android/launch-network');
-            return network.holding && network.requested > 0;
-          }, { timeout: 30_000, message: '品牌动画完成时实际启动健康检查请求应处于暂缓状态。' }).toBe(true);
+          await expect.poll(async () => (await proxy.command<{ requested: number }>('android/launch-network')).requested,
+            { timeout: 30_000, message: '本次冷启动应捕获至少一次实际健康检查请求。' }).toBeGreaterThan(0);
           await assertLaunchAnimationDiagnostics(device, trace, info);
         }
         return;

@@ -35,7 +35,8 @@ test('锁定已发布的 iOS Staging Release 和应用源码提交', () => {
   assert.throws(() => validateBuild({ ...build, schemaVersion: 1 }, release, record));
   assert.throws(() => validateRelease({ ...release, draft: true }, record));
   assert.throws(() => validateBuild({ ...build, platform: 'android' }, release, record));
-  assert.throws(() => validateBuild({ ...build, applicationCommit: 'b'.repeat(40) }, release, record));
+  const differentCommit = record.sha.replace(/^./, first => first === 'b' ? 'a' : 'b');
+  assert.throws(() => validateBuild({ ...build, applicationCommit: differentCommit }, release, record));
   assert.throws(() => validateBuild({ ...build, package: { ...build.package, sha256: 'b'.repeat(64) } }, release, record));
 });
 
