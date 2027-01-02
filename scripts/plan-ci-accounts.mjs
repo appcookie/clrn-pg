@@ -1,11 +1,14 @@
 import { appendFileSync } from 'node:fs';
 import { iosAccountMatrix, availableCiAccounts, quarantinedAnimationCases } from './ci-accounts.mjs';
 import { guestScreenshotTests } from '../ios/full/guest-screenshot-contract.mjs';
+import { launchAnimationCandidate } from '../ios/release.mjs';
 import animationInventory from '../ios/full/animation-gate-cases.json' with { type: 'json' };
 
 if (!process.env.GITHUB_OUTPUT) throw new Error('账号调度脚本只能由 GitHub Actions 执行。');
 if (process.argv[2] !== 'ios') throw new Error('账号调度模式必须为 ios。');
 const group = process.env.CI_IOS_GROUP || 'pr';
+if (launchAnimationCandidate() && (process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || group !== 'pr'
+  || process.env.CI_ANIMATION_CASE !== 'animation-1')) throw new Error('启动动画候选包只用于手动定向 animation-1 录屏。');
 // 游客任务不读取账号 Secret，也不执行账号准备。
 const accounts = group === 'guest' ? [] : availableCiAccounts(process.env.CLRN_IOS_CI_TEST_ACCOUNTS);
 const matrix = iosAccountMatrix(process.env.GITHUB_RUN_ID, group, process.env.CI_IOS_LOCALE || 'all', accounts);

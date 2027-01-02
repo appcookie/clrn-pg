@@ -14,6 +14,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { stagingCardBounds } from '../staging-card';
 import { brandFadeEvidence, captureBrandFadeWithSamplingRecapture } from '../brand-fade';
 import { animationRecordOnly } from '../record-only';
+import { launchAnimationCandidate } from '../../release.mjs';
+import { assertLaunchAnimationDiagnostics, prepareLaunchAnimationTrace } from '../launch-animation-diagnostics';
 
 const locale = process.env.IOS_LOCALE || 'en';
 const group = process.env.IOS_GROUP || 'all';
@@ -106,9 +108,16 @@ if (enabled('guest', 'en')) test('launch branding independently fades in while r
       await device.wait({ res: 'staging-confirmation-input' });
       if (animationRecordOnly) {
         await device.terminate(); await device.home(); await delay(1000);
+        const trace = launchAnimationCandidate() ? await prepareLaunchAnimationTrace(device) : undefined;
+        if (trace) await proxy.command('android/launch-network', { hold: true });
         await recordNativeVideoFrames(device, 'independent-launch-branding-enter',
           { x: 0, y: 0, ...device.screenSize }, () => device.launch(), info, 7000);
         await device.wait({ res: 'staging-confirmation-input' });
+        if (trace) {
+          await expect.poll(async () => (await proxy.command<{ requested: number }>('android/launch-network')).requested,
+            { timeout: 30_000, message: '本次冷启动应捕获至少一次实际健康检查请求。' }).toBeGreaterThan(0);
+          await assertLaunchAnimationDiagnostics(device, trace, info);
+        }
         return;
       }
       const captured = await captureBrandFadeWithSamplingRecapture(async attempt => {

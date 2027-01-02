@@ -50,3 +50,19 @@ test('真实汇总命令仅接受全部成功，任一失败、取消或跳过�
         [PLAN, PREFLIGHT, PROXY, NATIVE].every(value => value === 'success'));
   }
 });
+
+test('候选包输入只传给定向计划、包下载和原生执行，单测不继承', () => {
+  const assignments = [...workflow.matchAll(/^( +)(IOS_LAUNCH_ANIMATION_(?:RELEASE|SHA)):/gm)];
+  assert.equal(assignments.length, 8);
+  assert.ok(assignments.every(([, indentation]) => indentation.length === 10), '候选包输入必须限定在工作流步骤内');
+  const steps = workflow.split('\n      - ').slice(1);
+  const consumers = steps.filter(step => step.includes('IOS_LAUNCH_ANIMATION_'));
+  assert.deepEqual(consumers.map(step => step.split('\n')[0]), [
+    'id: plan', 'name: 核对公开 iOS Release', 'name: 下载公开模拟器包并安装测试工具',
+    'name: 顺序执行全部逻辑分组，失败后清理并继续',
+  ]);
+  for (const step of consumers) {
+    assert.match(step, /\n          IOS_LAUNCH_ANIMATION_RELEASE: \$\{\{ inputs\.launch_animation_release \}\}/);
+    assert.match(step, /\n          IOS_LAUNCH_ANIMATION_SHA: \$\{\{ inputs\.launch_animation_sha \}\}/);
+  }
+});
