@@ -11,7 +11,7 @@ export const simulatorPackageName = 'ios-staging-simulator.zip';
 const tagPattern = /^ios-staging-([1-9]\d*)-([1-9]\d*)-([a-f0-9]{12})$/;
 
 export function deployment() {
-  const record = JSON.parse(readFileSync(new URL('../deployments/ios-staging.json', import.meta.url)));
+  const record = launchAnimationCandidate() ?? JSON.parse(readFileSync(new URL('../deployments/ios-staging.json', import.meta.url)));
   if (record.environment !== 'staging' || !/^[a-f0-9]{40}$/.test(record.sha)
     || !tagPattern.test(record.release_tag) || !record.sha.startsWith(record.release_tag.slice(-12))) {
     throw new Error('iOS 部署记录无效。');
@@ -69,4 +69,14 @@ export function githubRelease(record = deployment()) {
   const output = execFileSync('gh', ['api', `repos/${releaseRepository}/releases/tags/${record.release_tag}`],
     { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   return validateRelease(JSON.parse(output), record);
+}
+
+export function launchAnimationCandidate(environment = process.env) {
+  const sha = environment.IOS_LAUNCH_ANIMATION_SHA;
+  const release_tag = environment.IOS_LAUNCH_ANIMATION_RELEASE;
+  if (!sha && !release_tag) return undefined;
+  if (!/^[a-f0-9]{40}$/.test(sha || '') || !tagPattern.test(release_tag || '') || !sha.startsWith(release_tag.slice(-12))) {
+    throw new Error('启动动画候选包需要匹配的 Staging Release 标签和完整应用提交。');
+  }
+  return { environment: 'staging', sha, release_tag };
 }

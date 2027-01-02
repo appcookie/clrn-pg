@@ -35,11 +35,21 @@ on:
         description: 手动可填 animation-编号；隔离组 20 可填 animation-20/themes、voice_records 或 interactions
         type: string
         default: ''
+      launch_animation_release:
+        description: 仅用于定向启动动画诊断的 Staging 模拟器 Release 标签
+        type: string
+        default: ''
+      launch_animation_sha:
+        description: 对应该 Release 的 40 位应用提交
+        type: string
+        default: ''
 permissions:
   contents: read
 env:
   # 为依赖下载预留更长的有限重试窗口，避免短暂域名解析故障中断回归。
   PIP_RETRIES: '10'
+  IOS_LAUNCH_ANIMATION_RELEASE: ${{ inputs.launch_animation_release }}
+  IOS_LAUNCH_ANIMATION_SHA: ${{ inputs.launch_animation_sha }}
 jobs:
   plan:
     runs-on: ubuntu-latest

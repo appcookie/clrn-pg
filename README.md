@@ -81,6 +81,8 @@ PR 和 master push 默认以 `compare` 运行三语言游客静态截图，以�
 
 手动 `group=quarantined` 可只重跑隔离的 5 组，`group=animations` 可运行完整清单的旧动画断言作为诊断，两者都不作为 PR 门禁。`group=all` 包括其他业务和功能测试。静态截图基准继续保留审查来源和 SHA-256；缺少静态基准会在分配 macOS runner 前失败。录屏供人工观看，不自动批准新动画基准。
 
+验证支持诊断的候选包时，在「iOS 完整回归」手动选择 `group=pr`、`animation_case=animation-1`、`locale=en` 和 `mode=smoke`，同时填写 `launch_animation_release` 和 `launch_animation_sha`。该用例在冷启动前清除上一轮诊断，核对原生品牌目标、实际动画进度和终态，并保留同一冷启动的原始录屏。默认回归沿用部署记录和既有截图、录屏门禁。
+
 完整回归的参考图只使用 `ios/snapshots/v1/<module>/<page>/<state>/ios/iphone16-ios18.5/<locale>/<kind>/<sample>.png`，可被 `laiwan_screenshot` 直接读取。已通过的 `smoke` CI 报告也可用 `node ios/full/export-candidates.mjs <新目录> <下载后的 artifact 目录>...` 导出真实候选；工具核对所有测试通过、同一 Release 与每张 PNG，并标记 `unreviewed`。逐图审查后将候选的 `v1/` 放入 `ios/snapshots/v1/`；PR 的 `compare` 会自动运行，缺少基准会在分配 macOS runner 前失败。当前 Staging 提示卡 CTA 被遮挡属于已记录的发布包布局缺陷，保存其真实参考图不代表认可该布局。
 
 PR 游客矩阵现在要求 **64 张本轮静态截图**（英文页面 18 / 启动 6，简中和繁中各页面 18 / 启动 2）。独立验收清单同时核对基准预检、实际测试身份及报告附件；缺图、缺录屏、测试删除/跳过、损坏 PNG 或附件文件丢失都会失败。不能通过只删 `review.json` 条目让缺失基准通过预检。登录业务组不包含在这 77 张游客截图内。

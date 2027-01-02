@@ -1,7 +1,7 @@
 // 校验 iOS 发布身份的失败路径，避免把真机包或错误应用提交混入模拟器回归。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deployment, validateBuild, validateRelease } from './release.mjs';
+import { deployment, launchAnimationCandidate, validateBuild, validateRelease } from './release.mjs';
 
 const record = deployment();
 const [, buildNumber, buildAttempt] = /^ios-staging-(\d+)-(\d+)-/.exec(record.release_tag);
@@ -17,6 +17,17 @@ const build = {
   buildNumber: Number(buildNumber), buildAttempt: Number(buildAttempt),
   package: { name: 'ios-staging-simulator.zip', size: 66_616_221, sha256: 'a'.repeat(64) },
 };
+
+test('启动动画候选包只接受显式匹配的标签和完整提交', () => {
+  const sha = 'b'.repeat(40);
+  const release = `ios-staging-411-2-${sha.slice(0, 12)}`;
+  const environment = { IOS_LAUNCH_ANIMATION_RELEASE: release, IOS_LAUNCH_ANIMATION_SHA: sha };
+  assert.deepEqual(launchAnimationCandidate(environment), { sha, release_tag: release, environment: 'staging' });
+  assert.equal(launchAnimationCandidate({}), undefined);
+  assert.throws(() => launchAnimationCandidate({ ...environment, IOS_LAUNCH_ANIMATION_SHA: '' }), /完整应用提交/);
+  assert.throws(() => launchAnimationCandidate({ ...environment, IOS_LAUNCH_ANIMATION_RELEASE: '' }), /完整应用提交/);
+  assert.throws(() => launchAnimationCandidate({ ...environment, IOS_LAUNCH_ANIMATION_SHA: 'c'.repeat(40) }), /匹配/);
+});
 
 test('锁定已发布的 iOS Staging Release 和应用源码提交', () => {
   assert.equal(validateBuild(build, validateRelease(release, record), record), build);
