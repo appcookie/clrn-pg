@@ -48,8 +48,6 @@ permissions:
 env:
   # 为依赖下载预留更长的有限重试窗口，避免短暂域名解析故障中断回归。
   PIP_RETRIES: '10'
-  IOS_LAUNCH_ANIMATION_RELEASE: ${{ inputs.launch_animation_release }}
-  IOS_LAUNCH_ANIMATION_SHA: ${{ inputs.launch_animation_sha }}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -84,6 +82,8 @@ jobs:
       - run: npm run check:python
       - id: plan
         env:
+          IOS_LAUNCH_ANIMATION_RELEASE: ${{ inputs.launch_animation_release }}
+          IOS_LAUNCH_ANIMATION_SHA: ${{ inputs.launch_animation_sha }}
           CI_IOS_GROUP: ${{ inputs.group }}
           CI_IOS_LOCALE: ${{ inputs.locale || 'all' }}
           CI_ANIMATION_CASE: ${{ inputs.animation_case }}
@@ -113,6 +113,8 @@ jobs:
         run: node ios/full/select-ci-matrix.mjs
       - name: 核对公开 iOS Release
         env:
+          IOS_LAUNCH_ANIMATION_RELEASE: ${{ inputs.launch_animation_release }}
+          IOS_LAUNCH_ANIMATION_SHA: ${{ inputs.launch_animation_sha }}
           GH_TOKEN: ${{ github.token }}
         run: node ios/download-release.mjs --simulator
       - name: 合并逻辑分组为三个业务 runner
@@ -172,6 +174,8 @@ jobs:
       - run: npm ci
       - name: 下载公开模拟器包并安装测试工具
         env:
+          IOS_LAUNCH_ANIMATION_RELEASE: ${{ inputs.launch_animation_release }}
+          IOS_LAUNCH_ANIMATION_SHA: ${{ inputs.launch_animation_sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
           node ios/download-release.mjs --simulator
@@ -186,6 +190,8 @@ jobs:
       - name: 顺序执行全部逻辑分组，失败后清理并继续
         id: native_test
         env:
+          IOS_LAUNCH_ANIMATION_RELEASE: ${{ inputs.launch_animation_release }}
+          IOS_LAUNCH_ANIMATION_SHA: ${{ inputs.launch_animation_sha }}
           CLRN_IOS_CI_TEST_ACCOUNTS: ${{ secrets.CLRN_IOS_CI_TEST_ACCOUNTS }}
           TESTING_API_TOKEN: ${{ secrets.STAGING_TESTING_API_TOKEN }}
         run: node scripts/run-ios-business.mjs
